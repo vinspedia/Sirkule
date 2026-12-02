@@ -7,7 +7,9 @@ Situs statis untuk Sirkule: pelet pendamping lele dari maggot BSF dan dedak loka
 - `css/style.css`: semua gaya halaman
 - `js/app.js`: kalkulator, catatan WhatsApp simulasi, Tanya AI, routing
 - `js/lacak.js`: demo traceability batch (data fiktif) dan QR
-- `produk-3d.html`: prototipe 3D karung, pouch, dan pelet (three.js r128), dimuat lewat iframe
+- `js/produk3d.js`: tampilan 3D karung, pouch, dan pelet (three.js r128, dimuat saat perlu), dipakai di Beranda dan Produk; `js/logo-data.js` logo untuk label 3D
+- `js/data.js`: satu sumber semua angka asumsi dan model keuangan
+- `js/bisnis.js`: BMC interaktif dan ringkasan keuangan
 - `assets/`: logo, favicon, foto kolam, foto produk
 
 ## Menjalankan
