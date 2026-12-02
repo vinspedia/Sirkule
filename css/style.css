@@ -294,3 +294,50 @@ code{font:600 .85em ui-monospace,"Cascadia Mono",Consolas,monospace;background:v
 .pv-t img{display:block;width:100%;height:60px;object-fit:cover}
 .pv-t[aria-current="true"]{border-color:var(--pond);opacity:1}
 .pv-t:hover{opacity:1}
+
+/* ---- Alur pengguna (critique Des 2026) ---- */
+.crumb{max-width:960px;margin:0 auto;padding:8px 16px 0}
+.crumb[hidden]{display:none}
+.crumb button{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--soft);color:var(--pond);font:700 .88rem var(--body);padding:8px 14px 8px 10px;min-height:40px;border-radius:999px;cursor:pointer}
+.paths{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:16px}
+@media (max-width:700px){.paths{grid-template-columns:1fr}}
+.path{display:flex;align-items:center;gap:14px;text-align:left;width:100%;font:inherit;color:inherit;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s var(--ease),border-color .15s}
+.path:hover{transform:translateY(-2px);border-color:var(--pond)}
+.path .il{width:52px;height:52px;margin:0;flex:none}
+.path>span{flex:1;display:flex;flex-direction:column;gap:4px}
+.path b{font:700 1.1rem var(--display)}
+.path>span>span{color:var(--muted);font-size:.92rem}
+.more-links{margin-top:14px}.more-links a{color:var(--pond);font-weight:600}
+.tabsep{align-self:center;flex:none;margin:0 2px 0 10px;padding-left:12px;border-left:1px solid var(--line);font-size:.75rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.jump a{font-weight:600;font-size:.88rem;color:var(--pond);background:var(--soft);padding:6px 12px;border-radius:999px;text-decoration:none}
+.tsum{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:18px}
+.tsum h3{font-size:1.2rem}.tsum p{margin:8px 0 0;max-width:60ch}
+@media (max-width:700px){.tsum{grid-template-columns:1fr}.tsum .tqr{justify-self:start}}
+.ttools{margin-top:16px}.ttools .tgrid{margin-top:10px}
+td[colspan]{text-align:left!important;color:var(--muted)}
+@media (max-width:700px){.nav button{font-size:.78rem}}
+
+/* ---- Temuan B (critique): area sentuh, teks kecil, kontras mockup WA, mode gelap ---- */
+.chip,.bmc-go{min-height:44px}
+.seg button{min-height:44px}
+.hs{min-height:44px;padding:11px 0}
+.hs{margin-top:-22px}
+input[type=range]{height:28px}
+input[type=range]::-webkit-slider-thumb{width:24px;height:24px}
+input[type=range]::-moz-range-thumb{width:24px;height:24px}
+.more summary{min-height:44px}
+.more-links a{display:inline-block;padding:10px 2px}
+.bmc-b header small{font-size:.78rem}
+.bst{font-size:.76rem}
+.b .tm{font-size:.72rem}
+.phone .chat::before{font-size:.78rem}
+.snap b{white-space:normal;font-size:clamp(.88rem,3.4vw,1rem)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .phone .chat::before,:root:not([data-theme="light"]) .b .tm{color:#D1D7DB}}
+:root[data-theme="dark"] .phone .chat::before,:root[data-theme="dark"] .b .tm{color:#D1D7DB}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hp.has3d .hp3d,:root:not([data-theme="light"]) .stage3d{background:radial-gradient(ellipse 80% 70% at 50% 35%,#2A3B5C 0%,#18243A 60%,#111A2B 100%)}}
+:root[data-theme="dark"] .hp.has3d .hp3d,:root[data-theme="dark"] .stage3d{background:radial-gradient(ellipse 80% 70% at 50% 35%,#2A3B5C 0%,#18243A 60%,#111A2B 100%)}
+/* the circular flow is a diagram, not buttons */
+.flow li{background:none!important;padding:4px 0;border-radius:0;color:var(--ink);font-weight:600}
+.flow li+li::before{margin:0 10px 1px 2px}
+.ph3d{color:var(--muted)}

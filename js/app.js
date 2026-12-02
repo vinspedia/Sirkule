@@ -54,17 +54,19 @@ function all(){calc1();calc2();calc3();renderLog()}
 document.querySelectorAll("input").forEach(i=>i.addEventListener("input",all));
 $("fuH").addEventListener("input",()=>{$("fu").value=$("fuH").value;all()});
 document.querySelectorAll(".chip[data-fu]").forEach(c=>c.addEventListener("click",()=>{$("fu").value=c.dataset.fu;all()}));
-const ROLE={t1:"mitra tim",t4:"mitra",t6:"tim",t2:"tim",t3:"mitra tim",t5:"tim"};
 const tabs=[...document.querySelectorAll(".tab")];
-function setRole(r,keep){document.querySelectorAll("[data-role]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.role===r)));tabs.forEach(t=>t.hidden=!ROLE[t.id].includes(r));if(!keep)show($(r==="mitra"?"t4":"t6"))}
-function show(t){if(t.hidden)setRole(ROLE[t.id].includes("mitra")?"mitra":"tim",true);tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on});t.scrollIntoView({block:"nearest",inline:"center"})}
+function show(t){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on});t.scrollIntoView({block:"nearest",inline:"center"})}
 tabs.forEach((t,i)=>{t.addEventListener("click",()=>show(t));t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const v=tabs.filter(x=>!x.hidden),j=v.indexOf(t),n=v[(j+(e.key==="ArrowRight"?1:v.length-1))%v.length];n.focus();show(n)}})});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let sampleFn=null,coll=null,pending=null;const entries=[];
-const waLink=t=>"https://wa.me/"+$("wa").value.replace(/\D/g,"")+"?text="+encodeURIComponent(t);
+// Team number: the field in Pembukuan wins, else js/data.js. Without a number wa.me lets the user pick a contact.
+const waNum=()=>($("wa").value||D.waNumber||"").replace(/\D/g,"");
+const waLink=t=>"https://wa.me/"+waNum()+"?text="+encodeURIComponent(t);
 function updateWA(){
-  $("waUji").href=waLink("Halo, kami dari "+$("nama").value+" ingin ikut uji kolam gratis pelet pendamping Sirkule.");
-  $("waHero").href=$("waUji").href;
+  const nm=$("nama").value.trim(),who=nm&&nm!=="Pokdakan Contoh"?"kami dari "+nm:"kami pembudidaya lele";
+  $("waUji").href=waLink("Halo Sirkule, "+who+" ingin ikut uji kolam gratis pelet pendamping.");
+  $("waHero").href=$("waUji").href;$("waLacak").href=$("waUji").href;
+  $("waMitra").href=waLink("Halo Sirkule, saya tertarik bermitra (pemasok limbah, pokdakan, atau pendamping).");
   const rows=entries.filter(e=>(e.mitra||"")===$("nama").value.trim()).slice(0,5).map(e=>"Kolam "+e.kolam+": pakan "+e.pakan+" kg, naik "+e.tambah+" kg, FCR "+fx(e.fcr));
   $("waRekap").href=waLink("Rekap catatan kolam – "+$("nama").value+"\n"+(rows.join("\n")||"(belum ada catatan)"));
 }
@@ -143,31 +145,39 @@ renderLog();$("ask").disabled=true;
   }
   if(sampleFn){$("ask").disabled=false;$("askRow").hidden=false;$("ans").textContent="Pilih pertanyaan atau tulis sendiri. Asisten AI menjawab dengan angka yang sedang kamu atur."}
 })();
-const PAGES=["beranda","aplikasi","lacak","produk","bisnis","tentang"];
-let lastPage=null;
+const PAGES=["beranda","hitung","lacak","produk","bisnis"];
+const ALIAS={aplikasi:"hitung",tentang:"bisnis/tentang"};
+let lastPage=null,crumb=null,crumbBack=null;
+window.setCrumb=(label,page)=>{crumb={label,page,back:location.hash||"#beranda"}};
 function route(){
   // Hash format: #page or #page/param (e.g. #lacak/FB-2701-03 from a batch QR code)
-  const [hs,param]=decodeURIComponent((location.hash||"#beranda").slice(1)).split("/"),pg=PAGES.includes(hs)?hs:"beranda";
+  let raw=decodeURIComponent((location.hash||"#beranda").slice(1));
+  if(ALIAS[raw.split("/")[0]]){history.replaceState(null,"","#"+ALIAS[raw.split("/")[0]]);raw=ALIAS[raw.split("/")[0]]}
+  const [hs,param]=raw.split("/"),pg=PAGES.includes(hs)?hs:"beranda";
   document.querySelectorAll("[data-page]").forEach(s=>{s.hidden=s.dataset.page!==pg});
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===pg?"page":"false"));
   document.dispatchEvent(new CustomEvent("sirkule:page",{detail:{page:pg,param:param||""}}));
-  if(pg!==lastPage)window.scrollTo(0,0);
+  const anchor=param&&pg!=="lacak"&&document.getElementById(param);
+  if(anchor)requestAnimationFrame(()=>anchor.scrollIntoView({block:"start"}));else if(pg!==lastPage)window.scrollTo(0,0);
+  // Back link: shown only on the page a cross-page jump (BMC block, 3D hotspot) landed on.
+  if(crumb&&crumb.page!==pg){$("crumbLabel").textContent=crumb.label;$("crumb").hidden=false;crumbBack=crumb.back;crumb=null}
+  else if(pg!==lastPage||!crumbBack){$("crumb").hidden=true;crumbBack=null}
   lastPage=pg;
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{location.hash="#"+b.dataset.go}));
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const t=$("t"+b.dataset.tab);show(t);if(location.hash==="#aplikasi")route();else location.hash="#aplikasi";t.focus({preventScroll:true})}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.from)setCrumb(b.dataset.from,b.dataset.fromPage);const t=$("t"+b.dataset.tab);show(t);if(location.hash==="#hitung")route();else location.hash="#hitung";t.focus({preventScroll:true})}));
+$("crumbBack").addEventListener("click",()=>{const to=crumbBack;$("crumb").hidden=true;crumbBack=null;location.hash=to||"#beranda"});
 window.addEventListener("hashchange",route);
-document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>setRole(b.dataset.role)));
 $("demo").addEventListener("click",()=>{const n=Date.now();[["Pokdakan Sinar Mina","A",120,100],["Pokdakan Sinar Mina","B",110,100],["Pokdakan Tirta Jaya","1",130,100],["Pokdakan Tirta Jaya","2",105,100],["Pokdakan Mina Subur","C",118,100]].forEach((x,i)=>{const fcr=x[2]/x[3];entries.push({t:n-i*864e5,mitra:x[0],kolam:x[1],pakan:x[2],tambah:x[3],fcr,biaya:fcr*S.ransum,contoh:true})});entries.sort((a,b)=>b.t-a.t);renderLog()});
 $("copy").addEventListener("click",async()=>{const tsv="Waktu\tMitra\tKolam\tPakan kg\tNaik kg\tFCR\tRp per kg ikan\n"+entries.map(e=>[dt(e.t),e.mitra||"",e.kolam,e.pakan,e.tambah,fx(+e.fcr),Math.round(e.biaya)].join("\t")).join("\n");try{await navigator.clipboard.writeText(tsv);$("copy").textContent="Tersalin, tempel di spreadsheet"}catch(e){$("copy").textContent="Gagal menyalin"}setTimeout(()=>{$("copy").textContent="Salin ke spreadsheet"},2500)});
-setRole("mitra");route();all();
+show($("t1"));route();all();
 // ---- 3D packaging: one renderer shared by the Beranda hero and the Produk page.
 window.SIRKULE_QR_URL=location.href.split("#")[0]+"#lacak/"+D.batch.qrId;
 let v3d=null,v3dFailed=false;
 const HOT_ACTION={
-  qr:()=>{location.hash="#lacak/"+D.batch.qrId},
-  mix:()=>document.querySelector('[data-tab="1"]').click(),
-  pellet:()=>{if(location.hash.startsWith("#produk"))$("specStrip").scrollIntoView({behavior:"smooth",block:"center"});else location.hash="#produk"}
+  qr:()=>{setCrumb(lastPage==="produk"?"Produk":"Beranda",lastPage);location.hash="#lacak/"+D.batch.qrId},
+  mix:()=>{setCrumb(lastPage==="produk"?"Produk":"Beranda",lastPage);const t=$("t1");show(t);location.hash="#hitung"},
+  pellet:()=>{if(lastPage==="produk")$("specStrip").scrollIntoView({behavior:"smooth",block:"center"});else{setCrumb("Beranda","beranda");location.hash="#produk"}}
 };
 function get3d(){
   if(v3d||v3dFailed||!window.Sirkule3D||!Sirkule3D.supported()){if(!v3d){v3dFailed=true;$("ph3d").textContent="Perangkat ini tidak mendukung tampilan 3D. Lihat foto prototipe di bawah."}return Promise.resolve(v3d)}

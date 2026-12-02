@@ -37,7 +37,8 @@
 
 <header class="top"><div>
   <div class="brand" aria-label="Sirkule, pakan lele sirkular terlacak digital"><span class="lg" id="logoSlot"><img src="assets/img/logo-mark.png" alt="" width="31" height="38"></span><span class="wm"><b>sirku<i>le</i></b><small>pakan lele sirkular · terlacak digital</small></span></div>
-  <nav class="nav" aria-label="Halaman"><button data-go="beranda"><svg class="ic"><use href="#i-home"/></svg>Beranda</button><button data-go="aplikasi"><svg class="ic"><use href="#i-calc"/></svg>Aplikasi</button><button data-go="lacak"><svg class="ic"><use href="#i-qr"/></svg>Lacak</button><button data-go="produk"><svg class="ic"><use href="#i-box"/></svg>Produk</button><button data-go="bisnis"><svg class="ic"><use href="#i-chart"/></svg>Bisnis</button><button data-go="tentang"><svg class="ic"><use href="#i-fish"/></svg><span class="lg-only">Tentang kami</span><span class="sm-only">Tentang</span></button></nav></div></header>
+  <nav class="nav" aria-label="Halaman"><button data-go="beranda"><svg class="ic"><use href="#i-home"/></svg>Beranda</button><button data-go="hitung"><svg class="ic"><use href="#i-calc"/></svg>Hitung</button><button data-go="lacak"><svg class="ic"><use href="#i-qr"/></svg>Lacak</button><button data-go="produk"><svg class="ic"><use href="#i-box"/></svg>Produk</button><button data-go="bisnis"><svg class="ic"><use href="#i-chart"/></svg>Bisnis</button></nav></div></header>
+<div class="crumb" id="crumb" hidden><button type="button" id="crumbBack"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Kembali ke <span id="crumbLabel"></span></button></div>
 
 <div class="wrap">
 <section data-page="beranda">
@@ -47,41 +48,41 @@
       <div class="row"><button class="btn" data-tab="1">Hitung hemat kolam saya</button><a class="btn sun" id="waHero" target="_blank" rel="noopener">Minta uji kolam gratis</a></div>
     </div>
     <div class="hp" id="heroStage" aria-label="Kemasan Sirkule dalam 3D"><div class="hp3d" id="hero3d"></div><div class="live">
-      <h2 class="h3">Coba langsung</h2><p class="sub">Geser FCR kolam uji.</p>
+      <h2 class="h3">Coba langsung</h2><p class="sub">FCR = kg pakan untuk 1 kg ikan. Makin kecil, makin hemat.</p>
       <label for="fuH">FCR kolam uji: <span class="val" id="fuHV">1,10</span></label>
       <input type="range" id="fuH" min="0.9" max="1.3" step="0.01" value="1.1">
       <div class="big" id="hH" style="margin-top:14px">–</div><div class="sub" style="margin:6px 0 0">per kg ikan dibanding pelet pabrik</div></div></div></div>
   <ol class="flow" aria-label="Alur sirkular"><li>Limbah organik</li><li>Maggot BSF</li><li>Pelet pendamping</li><li>Lele di kolam</li><li>Warung dan SPPG</li></ol>
   <p class="facts">Bogor menghasilkan <b>100.386 ton</b> lele (2024), dan pakan menyerap <b>60–70%</b> biayanya.</p>
-  <div class="sec"><h2>Jelajahi</h2>
-    <div class="links">
-      <button class="link" data-tab="1"><svg class="ic"><use href="#i-save"/></svg><span><h3>Hitung hemat</h3><p>Untung atau rugi per kg ikan, dari FCR.</p></span><svg class="ic"><use href="#i-chev"/></svg></button>
-      <button class="link" data-go="lacak"><svg class="ic"><use href="#i-qr"/></svg><span><h3>Lacak batch</h3><p>Dari limbah dapur sampai panen.</p></span><svg class="ic"><use href="#i-chev"/></svg></button>
-      <button class="link" data-go="produk"><svg class="ic"><use href="#i-box"/></svg><span><h3>Produk 3D</h3><p>Karung, pouch, dan pelet.</p></span><svg class="ic"><use href="#i-chev"/></svg></button>
-      <button class="link" data-go="bisnis"><svg class="ic"><use href="#i-chart"/></svg><span><h3>Model bisnis</h3><p>BMC, laba, dan balik modal.</p></span><svg class="ic"><use href="#i-chev"/></svg></button>
+  <div class="sec"><h2>Mulai dari sini</h2>
+    <div class="paths">
+      <button class="path" data-tab="1"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-4"/></svg><span><b>Saya pembudidaya</b><span>Hitung hemat pakan di kolam kamu, lalu catat lewat WhatsApp.</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button class="path" data-go="bisnis"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-5"/></svg><span><b>Saya juri atau calon mitra</b><span>Model bisnis, buktinya, dan proyeksi keuangan dalam 3 menit.</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
     </div>
+    <p class="sub more-links">Atau: <a href="#lacak">lacak asal pelet</a> · <a href="#produk">lihat produk</a></p>
   </div>
 </section>
 
-<section data-page="aplikasi" hidden>
+<section data-page="hitung" hidden>
   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;padding-top:20px">
-    <div><h2>Coba aplikasinya</h2><p class="lead" style="margin-top:6px">Ubah angka, hasilnya langsung berubah.</p></div>
+    <div><h2>Hitung dan catat kolam</h2><p class="lead" style="margin-top:6px">Ubah angka, hasilnya langsung berubah.</p></div>
     <a class="btn wa" id="waUji" target="_blank" rel="noopener">Minta uji kolam gratis</a>
   </div>
   <div class="snap" aria-live="polite"><div><small>Hemat per kg ikan</small><b id="sH">–</b></div><div><small>Biaya maggot kering</small><b id="sM">–</b></div><div><small>Catatan kolam</small><b id="sC">0</b></div></div>
-  <div class="chips" role="group" aria-label="Pilih peran" style="margin:0 0 14px"><button class="chip" data-role="mitra" aria-pressed="true">Saya mitra pokdakan</button><button class="chip" data-role="tim" aria-pressed="false">Saya tim Sirkule</button></div>
-  <div class="tabs" role="tablist" aria-label="Isi aplikasi">
+  
+  <div class="tabs" role="tablist" aria-label="Alat hitung">
     <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><svg class="ic"><use href="#i-save"/></svg>Hemat</button>
-    <button class="tab" role="tab" id="t6" aria-controls="p6" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg>Pembukuan</button>
-    <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false"><svg class="ic"><use href="#i-pellet"/></svg>Margin pelet</button>
+    <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false"><svg class="ic"><use href="#i-chat"/></svg>Catatan WhatsApp</button>
     <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false"><svg class="ic"><use href="#i-loop"/></svg>Alur sirkular</button>
-    <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false"><svg class="ic"><use href="#i-chat"/></svg>Catatan</button>
     <button class="tab" role="tab" id="t5" aria-controls="p5" aria-selected="false"><svg class="ic"><use href="#i-spark"/></svg>Tanya jawab</button>
+    <span class="tabsep" aria-hidden="true">Untuk tim</span>
+    <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false"><svg class="ic"><use href="#i-pellet"/></svg>Margin pelet</button>
+    <button class="tab" role="tab" id="t6" aria-controls="p6" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg>Pembukuan</button>
   </div>
 
   <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1">
     <div class="split"><div>
-      <div class="field"><label for="fu">FCR kolam uji</label><input type="number" id="fu" value="1.1" min="0.5" max="3" step="0.01" inputmode="decimal"></div>
+      <div class="field"><label for="fu">FCR kolam uji (kg pakan per 1 kg ikan)</label><input type="number" id="fu" value="1.1" min="0.5" max="3" step="0.01" inputmode="decimal"></div>
       <div class="chips" role="group" aria-label="Contoh hasil uji kolam"><button class="chip" data-fu="1.1">FCR sama (1,1)</button><button class="chip" data-fu="1.0">Membaik (1,0)</button><button class="chip" data-fu="1.2">Memburuk (1,2)</button></div>
       <div class="field"><label for="porsi">Porsi ransum diganti pelet pendamping: <span class="val" id="porsiV">25%</span></label><input type="range" id="porsi" min="0" max="50" value="25"></div>
       <div class="field"><label for="panen">Panen per siklus (kg ikan)</label><input type="number" id="panen" value="1000" min="0" step="100" inputmode="numeric"></div>
@@ -171,35 +172,18 @@
   </section>
 </section>
 
-<section data-page="tentang" hidden>
-  <div style="padding-top:20px"><h2>Tentang kami</h2>
-  <p class="lead">Tim mahasiswa agribisnis yang mengubah limbah organik Bogor jadi protein pakan lele.</p></div>
-  <div class="visi"><svg class="ic bgf" aria-hidden="true"><use href="#i-fish"/></svg><h3>Visi</h3><p>Mitra ekonomi sirkular paling dipercaya pembudidaya ikan Bogor: limbah jadi pakan terjangkau, manfaatnya terukur.</p></div>
-  <h2 style="margin-top:36px">Misi</h2>
-  <div class="misi">
-    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-1"/></svg><h3>Kurangi sampah organik</h3><p>Limbah dapur MBG, pasar, dan bank sampah diolah jadi maggot dan kasgot.</p></div>
-    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-3"/></svg><h3>Turunkan biaya pakan</h3><p>Protein pakan lokal yang dibuktikan lewat uji kolam dan catatan FCR.</p></div>
-    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-6"/></svg><h3>Jaga mutu dan keamanan</h3><p>Bahan, proses, dan label batch mengikuti standar keamanan pakan dan izin edar.</p></div>
-    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-5"/></svg><h3>Hubungkan rantai pangan lokal</h3><p>Lele panen kembali ke warung dan dapur program makan bergizi di Bogor.</p></div>
-  </div>
-  <h2 style="margin-top:36px">Cara kami bekerja dengan mitra</h2>
-  <div class="stages">
-    <div><h3>A. Maggot, kasgot, layanan limbah</h3><p>Dimulai dari yang paling ringan dan paling cepat terbukti.</p></div>
-    <div><h3>B. Pelet pendamping</h3><p>Dicampur dengan pelet pabrik, menggantikan sekitar 25% ransum.</p></div>
-    <div><h3>C. Pelet penuh</h3><p>Hanya jika biaya maggot dan hasil lab mengizinkan.</p></div></div>
-  <h2 style="margin-top:36px">Kami buktikan dulu, baru berjanji</h2>
-  <ol class="gates">
-    <li><span class="w">Minggu 6</span><span>Biaya maggot kering buatan sendiri tidak lebih dari ±Rp9.400/kg.</span></li>
-    <li><span class="w">Minggu 10</span><span>Hasil lab proksimat sesuai target dan jalur izin pakan jelas.</span></li>
-    <li><span class="w">Minggu 16</span><span>FCR dan pertumbuhan di kolam uji sama atau lebih baik dari kontrol pelet pabrik.</span></li>
-    <li><span class="w">Minggu 24</span><span>Minimal satu pokdakan sudah membayar dan satu mitra limbah memberi surat minat.</span></li></ol>
-  <p class="facts">Sampai 2029 kami menargetkan <b>±3.400 ton</b> limbah organik terolah, <b>20</b> pokdakan dilayani, dan <b>9</b> lapangan kerja lokal.</p>
-</section>
+
 <section data-page="lacak" hidden>
   <div style="padding-top:20px"><span class="demo-tag">Data simulasi prototipe</span><h2 style="margin-top:10px">Lacak batch pelet</h2>
   <p class="lead">Pindai QR di karung untuk melihat perjalanan pelet dari limbah dapur sampai panen.</p></div>
-  <div class="tgrid">
-    <div class="card tqr"><h3>QR di kemasan</h3><p class="sub">Batch <code>FB-2701-03</code></p><div id="tQr" class="qrbox" role="img" aria-label="Kode QR batch FB-2701-03"></div><p class="note tqrurl" id="tQrUrl"></p></div>
+  <div class="tsum card" id="tSum">
+    <div class="tsum-txt"><h3 id="tSumH"></h3><p id="tSumP"></p>
+      <div class="row" style="margin-top:12px"><a class="btn sun" id="waLacak" target="_blank" rel="noopener">Minta uji kolam gratis</a><a class="btn ghost" href="#lacak/jalur" id="tJalur">Lihat jalur lengkap</a></div></div>
+    <div class="tqr"><div id="tQr" class="qrbox" role="img" aria-label="Kode QR batch"></div><p class="sub" style="margin:6px 0 0">QR di karung</p></div>
+  </div>
+  <details class="more ttools"><summary>Lacak ID lain atau lihat tampilan tim</summary>
+<div class="tgrid">
+    
     <div class="card">
       <form id="tForm" class="send" style="margin-top:0" role="search"><input type="text" id="tId" placeholder="Contoh: FB-2701-03" aria-label="ID batch atau tahap" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Lacak</button></form>
       <p class="sub" id="tMsg" aria-live="polite" style="margin:10px 0 0"></p>
@@ -207,6 +191,8 @@
       <div class="chips" role="group" aria-label="Pilih tampilan" style="margin-top:14px"><button class="chip" type="button" data-tview="pub" aria-pressed="true">Tampilan pembeli (QR)</button><button class="chip" type="button" data-tview="tim" aria-pressed="false">Tampilan tim</button></div>
     </div>
   </div>
+    </details>
+  <h2 class="sec" id="jalur" style="scroll-margin-top:80px">Jalur lengkap</h2>
   <div class="proof timpact" id="tImpact" aria-label="Dampak batch ini"></div>
   <ol class="trace" id="trace"></ol>
   <details class="more"><summary>Aturan pencatatan</summary><p>Setiap ID merujuk ke tahap sebelumnya. Setiap catatan punya waktu dan pencatat. Data yang belum diperiksa berstatus Menunggu verifikasi. QR hanya menampilkan data yang aman dibagikan; nama mitra ada di tampilan tim. Semua angka di sini fiktif, dihitung dari asumsi yang sama dengan tab Aplikasi.</p></details>
@@ -249,6 +235,7 @@
 
 <section data-page="bisnis" hidden>
   <div style="padding-top:20px"><h2>Model bisnis</h2>
+  <nav class="jump" aria-label="Di halaman ini"><a href="#bisnis/keuangan">Keuangan</a><a href="#bisnis/gerbang">Gerbang pembuktian</a><a href="#bisnis/tentang">Tentang tim</a></nav>
   <p class="lead">Klik blok untuk melihat buktinya di situs ini.</p>
   <p class="sub" id="bmcSum" style="margin-top:10px"></p></div>
   <div class="bmc" id="bmc"></div>
@@ -268,6 +255,31 @@
   <div class="card"><h3 id="costH"></h3><div id="costBars"></div></div></div>
   <div class="card" style="margin-top:12px"><h3>Sumber dana</h3><p style="margin:6px 0 0" id="fund"></p></div>
   <p class="note">Sumber: model keuangan Sirkule (xlsx).</p>
+<div id="tentang" style="scroll-margin-top:80px">
+  <div class="sec"><h2>Tentang tim</h2>
+  <p class="lead">Tim mahasiswa agribisnis yang mengubah limbah organik Bogor jadi protein pakan lele.</p></div>
+  <div class="visi"><svg class="ic bgf" aria-hidden="true"><use href="#i-fish"/></svg><h3>Visi</h3><p>Mitra ekonomi sirkular paling dipercaya pembudidaya ikan Bogor: limbah jadi pakan terjangkau, manfaatnya terukur.</p></div>
+  <h2 style="margin-top:36px">Misi</h2>
+  <div class="misi">
+    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-1"/></svg><h3>Kurangi sampah organik</h3><p>Limbah dapur MBG, pasar, dan bank sampah diolah jadi maggot dan kasgot.</p></div>
+    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-3"/></svg><h3>Turunkan biaya pakan</h3><p>Protein pakan lokal yang dibuktikan lewat uji kolam dan catatan FCR.</p></div>
+    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-6"/></svg><h3>Jaga mutu dan keamanan</h3><p>Bahan, proses, dan label batch mengikuti standar keamanan pakan dan izin edar.</p></div>
+    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-5"/></svg><h3>Hubungkan rantai pangan lokal</h3><p>Lele panen kembali ke warung dan dapur program makan bergizi di Bogor.</p></div>
+  </div>
+  <h2 style="margin-top:36px">Cara kami bekerja dengan mitra</h2>
+  <div class="stages">
+    <div><h3>A. Maggot, kasgot, layanan limbah</h3><p>Dimulai dari yang paling ringan dan paling cepat terbukti.</p></div>
+    <div><h3>B. Pelet pendamping</h3><p>Dicampur dengan pelet pabrik, menggantikan sekitar 25% ransum.</p></div>
+    <div><h3>C. Pelet penuh</h3><p>Hanya jika biaya maggot dan hasil lab mengizinkan.</p></div></div>
+  <h2 style="margin-top:36px;scroll-margin-top:80px" id="gerbang">Kami buktikan dulu, baru berjanji</h2>
+  <ol class="gates">
+    <li><span class="w">Minggu 6</span><span>Biaya maggot kering buatan sendiri tidak lebih dari ±Rp9.400/kg.</span></li>
+    <li><span class="w">Minggu 10</span><span>Hasil lab proksimat sesuai target dan jalur izin pakan jelas.</span></li>
+    <li><span class="w">Minggu 16</span><span>FCR dan pertumbuhan di kolam uji sama atau lebih baik dari kontrol pelet pabrik.</span></li>
+    <li><span class="w">Minggu 24</span><span>Minimal satu pokdakan sudah membayar dan satu mitra limbah memberi surat minat.</span></li></ol>
+  <div class="row"><a class="btn sun" id="waMitra" target="_blank" rel="noopener">Ajak kerja sama lewat WhatsApp</a><a class="btn ghost" href="#hitung">Coba hitung hemat</a></div>
+  <p class="facts">Sampai 2029 kami menargetkan <b>±3.400 ton</b> limbah organik terolah, <b>20</b> pokdakan dilayani, dan <b>9</b> lapangan kerja lokal.</p>
+</div>
 </section>
 
 <footer>Semua angka masih asumsi sampai terbukti di uji kolam. Data Lacak adalah simulasi.</footer>

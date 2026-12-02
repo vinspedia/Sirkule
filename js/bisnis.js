@@ -11,7 +11,7 @@ const pc=n=>n.toLocaleString("id-ID",{maximumFractionDigits:1})+"%";
 // status: demo = shown working in this site (simulated data); asumsi = still needs field validation
 // go: {page} | {tab} (Aplikasi tab) | {scroll} (element id on this page)
 const BMC=[
- {k:"kp",t:"Key Partners",id:"Mitra kunci",status:"asumsi",items:["SPPG, pasar, bank sampah","Penggilingan padi (dedak)","Lab uji pakan"],proof:"Belum dikonfirmasi.",go:{page:"tentang"},cta:"Gerbang pembuktian"},
+ {k:"kp",t:"Key Partners",id:"Mitra kunci",status:"asumsi",items:["SPPG, pasar, bank sampah","Penggilingan padi (dedak)","Lab uji pakan"],proof:"Belum dikonfirmasi.",go:{scroll:"gerbang"},cta:"Gerbang pembuktian"},
  {k:"ka",t:"Key Activities",id:"Aktivitas kunci",status:"demo",items:["Olah limbah jadi maggot","Cetak dan uji pelet","Catat batch + QR"],proof:"Alur batch bisa ditelusuri.",go:{page:"lacak/"+D.batch.qrId},cta:"Buka Lacak"},
  {k:"kr",t:"Key Resources",id:"Sumber daya kunci",status:"asumsi",items:[F.bsfUnits+" unit BSF ("+jt(F.bsfInvest)+")","Mesin pelet dan pengering ("+jt(F.machineInvest)+")","Sistem batch + QR"],proof:"Investasi awal "+jt(F.investment)+".",go:{scroll:"keuangan"},cta:"Lihat investasi"},
  {k:"vp",t:"Value Propositions",id:"Proposisi nilai",status:"demo",items:[rp(I.pend)+" vs pabrik "+rp(I.pabrik)+" per kg","Hemat dibuktikan lewat FCR","Asal pelet terlacak"],proof:"Coba di kalkulator.",go:{tab:1},cta:"Hitung hemat"},
@@ -24,7 +24,7 @@ const BMC=[
 const ST={demo:["Ada demo","demo"],asumsi:["Perlu validasi","asm"]};
 
 function block(b){
-  const go=b.go.page?' data-bgo="'+b.go.page+'"':b.go.tab?' data-tab="'+b.go.tab+'"':' data-bscroll="'+b.go.scroll+'"';
+  const go=b.go.page?' data-bgo="'+b.go.page+'"':b.go.tab?' data-tab="'+b.go.tab+'" data-from="Model bisnis" data-from-page="bisnis"':' data-bscroll="'+b.go.scroll+'"';
   return '<article class="bmc-b bmc-'+b.k+'"><header><h3>'+b.id+'</h3><small>'+b.t+'</small></header>'+
     '<ul>'+b.items.map(x=>"<li>"+x+"</li>").join("")+'</ul>'+
     '<p class="bmc-p"><span class="bst '+ST[b.status][1]+'">'+ST[b.status][0]+'</span> '+b.proof+'</p>'+
@@ -33,7 +33,7 @@ function block(b){
 $("bmc").innerHTML=BMC.map(block).join("");
 const nDemo=BMC.filter(b=>b.status==="demo").length;
 $("bmcSum").textContent=nDemo+" dari 9 blok sudah ada demonya (data simulasi).";
-document.querySelectorAll("[data-bgo]").forEach(b=>b.addEventListener("click",()=>{location.hash="#"+b.dataset.bgo}));
+document.querySelectorAll("[data-bgo]").forEach(b=>b.addEventListener("click",()=>{if(window.setCrumb)setCrumb("Model bisnis","bisnis");location.hash="#"+b.dataset.bgo}));
 document.querySelectorAll("[data-bscroll]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.bscroll).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})));
 
 // ---- financial summary

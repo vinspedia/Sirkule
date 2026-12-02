@@ -43,7 +43,7 @@ function stageHtml(s){
     "<table><tbody>"+rows.map(r=>"<tr><th scope='row'>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("")+"</tbody></table>"+
     (view==="tim"?"<p class='tby'>Dicatat oleh: "+esc(s.by)+"</p>":"")+"</div></li>";
 }
-function render(focusId){
+function render(focusId,scroll){
   $("trace").innerHTML=CHAIN.map(stageHtml).join("");
   $("tImpact").innerHTML=[
     [f0(WASTE)+" kg","limbah dapur tidak masuk TPA"],
@@ -54,31 +54,37 @@ function render(focusId){
   document.querySelectorAll("[data-tview]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tview===view)));
   if(focusId&&BY_ID[focusId]!=null){
     const el=$("st-"+focusId);el.classList.add("hit");
-    requestAnimationFrame(()=>el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
+    if(scroll!==false)requestAnimationFrame(()=>el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
   }
 }
-function lookup(raw){
+function lookup(raw,scroll){
   const id=String(raw||"").trim().toUpperCase();
   if(!id){$("tMsg").textContent="";render();return}
   if(BY_ID[id]==null){$("tMsg").textContent="ID "+id+" tidak ditemukan. Coba salah satu ID contoh di bawah.";render();return}
   $("tMsg").textContent="Menampilkan rantai lengkap untuk "+id+".";
-  render(id);
+  render(id,scroll);
+}
+// Plain-language summary for someone who just scanned the sack.
+function summary(){
+  const w=CHAIN[0],f=CHAIN[2];
+  $("tSumH").textContent="Pelet batch "+QR_ID+" berasal dari sisa dapur di Bogor";
+  $("tSumP").textContent="Dibuat "+f.date+" dari "+f0(WASTE)+" kg sisa makanan dapur SPPG Kota Bogor yang diolah larva BSF menjadi tepung maggot. Uji fisik lolos, uji lab gizi masih menunggu hasil. Di kolam mitra, FCR tercatat "+f2(FCR)+" (pelet pabrik saja "+f2(FCR_CTRL)+").";
 }
 function qr(){
   const box=$("tQr");if(!box||box.dataset.done)return;box.dataset.done="1";
   const url=location.href.split("#")[0]+"#lacak/"+QR_ID;
-  $("tQrUrl").textContent=url;
   if(window.QRCode){try{new QRCode(box,{text:url,width:148,height:148,colorDark:"#132C68",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});return}catch(e){}}
   box.textContent="QR tidak bisa dibuat (library gagal dimuat). Tautan batch ada di bawah.";
 }
 document.addEventListener("sirkule:page",e=>{
   if(e.detail.page!=="lacak")return;
   qr();
-  if(e.detail.param){$("tId").value=e.detail.param;lookup(e.detail.param)}else if(!$("trace").innerHTML)render();
+  if(e.detail.param==="jalur"){if(!$("trace").innerHTML)render();requestAnimationFrame(()=>$("jalur").scrollIntoView({block:"start"}))}
+  else if(e.detail.param){$("tId").value=e.detail.param;lookup(e.detail.param,e.detail.param.toUpperCase()!==QR_ID)}else if(!$("trace").innerHTML)render();
 });
 $("tForm").addEventListener("submit",e=>{e.preventDefault();location.hash="#lacak/"+encodeURIComponent($("tId").value.trim().toUpperCase())});
 $("tIds").innerHTML=CHAIN.map(s=>"<button type='button' class='chip' data-tid='"+s.id+"'>"+s.id+"</button>").join("");
 document.querySelectorAll("[data-tid]").forEach(b=>b.addEventListener("click",()=>{location.hash="#lacak/"+b.dataset.tid}));
 document.querySelectorAll("[data-tview]").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.tview;const id=$("tId").value.trim().toUpperCase();render(BY_ID[id]!=null?id:null)}));
-render();
+summary();render();
 })();
