@@ -1,0 +1,19 @@
+# Sirkule web
+
+Situs statis untuk Sirkule: pelet pendamping lele dari maggot BSF dan dedak lokal Bogor. Tanpa build dan tanpa dependensi npm.
+
+## Struktur
+- `index.html`: 6 halaman dengan routing hash (`#beranda`, `#aplikasi`, `#lacak`, `#lacak/<ID>`, `#produk`, `#bisnis`, `#tentang`)
+- `css/style.css`: semua gaya halaman
+- `js/app.js`: kalkulator, catatan WhatsApp simulasi, Tanya AI, routing
+- `js/lacak.js`: demo traceability batch (data fiktif) dan QR
+- `produk-3d.html`: prototipe 3D karung, pouch, dan pelet (three.js r128), dimuat lewat iframe
+- `assets/`: logo, favicon, foto kolam, foto produk
+
+## Menjalankan
+Buka `index.html` di browser, atau sajikan folder ini lewat hosting statis (Vercel, GitHub Pages).
+
+## Catatan
+- Semua angka berasal dari asumsi proposal dan model keuangan, dan data halaman Lacak adalah simulasi.
+- Tanya AI dan penyimpanan catatan memakai `window.claude` (runtime artefak claude.ai). Di hosting lain keduanya nonaktif, sementara kalkulator tetap jalan.
+- Library eksternal: Google Fonts, qrcodejs 1.0.0 dan three.js r128 dari cdnjs.
