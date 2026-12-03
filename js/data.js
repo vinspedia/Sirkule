@@ -32,19 +32,31 @@ window.SIRKULE = {
   wastePerSppg: 0.7,         // ton waste per SPPG kitchen per day
   operatingDays: 300,
 
-  // Financial model: (PELET 718) Full Financial Analysis.xlsx, base scenario.
+  // Sales, costs, revenue mix, CAPEX: BMC poster (Canva "BMC BIZFEST" p.2, Dec 2026, owner chose it over the xlsx).
+  // Profit, IRR, NPV, payback, funding: (PELET 718) Full Financial Analysis.xlsx, base scenario.
   finance: {
     years: [2027, 2028, 2029],
-    sales: [610312500, 1798453125, 3342642188],
+    sales: [610000000, 1710000000, 3030000000],
     pelletTon: [45, 135, 240],
     pelletPrice: [10500, 11025, 11576],
     netProfit: [-110975000, 173940714, 516258311],
-    totalCost2029: 2762576670,
+    totalCost2029: 2510000000,
     pelletShare2029: 83.1,   // % of 2029 sales
-    cost2029: [              // % of 2029 total expenses
-      ["Bahan baku", 61.9], ["SDM", 16.3], ["Kemasan, angkut", 6.7],
-      ["Listrik dan air", 6.7], ["Lain-lain", 4.5], ["Penyusutan", 4.0]
+    cost2029: [              // [name, % of 2029 costs, color, detail]
+      ["Bahan baku pelet", 44.6, "#F5C944", "dedak 26,3%, bahan lain 15,3%, susut 3%"],
+      ["Limbah dan maggot", 18.4, "#2F7FE0", "ambil limbah 9,2%, pengeringan 7,7%, BSF 1,5%"],
+      ["SDM", 16.3, "#2BB3E6", "operator, staf lapangan, tim inti"],
+      ["Giling, kemas, antar", 13.4, "#C9D3E0", "Rp1.400/kg"],
+      ["Penyusutan", 4.3, "#6B7686", ""],
+      ["Lain-lain", 3.1, "#1F2633", "sewa, lab, izin"]
     ],
+    streams: [               // 2029 revenue mix
+      { name: "Pelet pendamping", share: 83.1, color: "#E8B321", calc: "240 ton × Rp10.500/kg (±16 pokdakan)" },
+      { name: "Kasgot", share: 9.5, color: "#3A8EE6", calc: "289 ton × Rp1.000/kg (petani sayur)" },
+      { name: "Maggot kering", share: 5.8, color: "#7DC242", calc: "5 ton × Rp35.000/kg (ritel, grosir)" },
+      { name: "Layanan limbah", share: 1.6, color: "#22304A", calc: "1.925 ton × Rp25.000/ton (SPPG, pasar)" }
+    ],
+    capexStart: 192500000, capexTotal: 539000000,
     prices2029: { maggot: 38588, kasgot: 1102, wasteService: 27562 },
     wasteServicePrice2027: 25000,
     investment: 546000000,
