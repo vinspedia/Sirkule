@@ -12,7 +12,7 @@ const rp=n=>"Rp"+f0(Math.round(n));
 const D=window.SIRKULE,I=D.inputs,B=D.batch,MIX=I.porsi/100;
 const WASTE=B.waste,LARVA=WASTE*I.rend/100,DRY=LARVA/D.freshToDry,KASGOT=WASTE*D.kasgotPerWaste,PELLET=DRY/(I.mag/100);
 const SENT=B.sentKg,RATION=SENT/MIX,FACTORY=RATION-SENT,GAIN=B.gainKg,FCR=RATION/GAIN;
-const P_FACTORY=I.pabrik,P_SIRKULE=I.pend,FCR_CTRL=I.fk;
+const P_FACTORY=I.pabrik,P_SIRKULE=I.pend,FCR_CTRL=I.pakan/I.panen;
 const COST_TEST=FCR*((1-MIX)*P_FACTORY+MIX*P_SIRKULE),COST_CTRL=FCR_CTRL*P_FACTORY;
 
 // pub:true = safe to show on the public QR page; other fields are internal (team view only).
@@ -26,9 +26,9 @@ const CHAIN=[
  {id:"DST-2701-07",stage:"Distribusi",il:5,date:"23 Jan 2027",status:"ok",by:"Kurir tim",from:"FB-2701-03",
   rows:[["Kemasan",(SENT/25)+" karung 25 kg + 10 pouch 1 kg",1],["Tujuan","Pokdakan mitra, Kabupaten Bogor",1],["Penerima","Ketua Pokdakan Contoh A",0],["Bukti terima","Foto tanda terima di WhatsApp",0]]},
  {id:"FEED-PKA-A",stage:"Pemakaian di kolam",il:4,date:"24 Jan – 27 Mar 2027",status:"ok",by:"Mitra pokdakan (lewat WhatsApp)",from:"DST-2701-07",
-  rows:[["Kolam","Kolam terpal A",1],["Pelet Sirkule dipakai",f0(SENT)+" kg ("+I.porsi+"% ransum)",1],["Pelet pabrik",f0(FACTORY)+" kg ("+(100-I.porsi)+"% ransum)",1],["Catatan masuk","9 pesan, tiap pesan dikonfirmasi mitra dengan YA",0]]},
+  rows:[["Kolam","Kolam terpal A",1],["Pelet Sirkule dipakai",f0(SENT)+" kg ("+I.porsi+"% pakan)",1],["Pelet pabrik",f0(FACTORY)+" kg ("+(100-I.porsi)+"% pakan)",1],["Catatan masuk","9 pesan, tiap pesan dikonfirmasi mitra dengan YA",0]]},
  {id:"HRV-PKA-A-2703",stage:"Panen",il:6,date:"28 Mar 2027",status:"wait",by:"Mitra pokdakan, diverifikasi tim",from:"FEED-PKA-A",
-  rows:[["Pertambahan bobot",f0(GAIN)+" kg ikan",1],["FCR",f2(FCR)+" (kontrol "+f2(FCR_CTRL)+")",1],["Biaya pakan per kg ikan",rp(COST_TEST)+" vs kontrol "+rp(COST_CTRL),1],["Pembeli","Warung pecel lele dan dapur SPPG",1],["Verifikasi","Menunggu timbang ulang oleh tim",0]]}
+  rows:[["Pertambahan bobot",f0(GAIN)+" kg ikan",1],["Pakan per kg ikan",f2(FCR)+" kg (pakan pabrik saja "+f2(FCR_CTRL)+" kg)",1],["Biaya pakan per kg ikan",rp(COST_TEST)+" vs pakan pabrik saja "+rp(COST_CTRL),1],["Pembeli","Warung pecel lele dan dapur SPPG",1],["Verifikasi","Menunggu timbang ulang oleh tim",0]]}
 ];
 const BY_ID={};CHAIN.forEach((s,i)=>BY_ID[s.id]=i);
 const QR_ID=B.qrId;
@@ -49,7 +49,7 @@ function render(focusId,scroll){
     [f0(WASTE)+" kg","limbah dapur tidak masuk TPA"],
     [f0(PELLET)+" kg","pelet dari batch ini"],
     [f0(KASGOT)+" kg","kasgot untuk pupuk"],
-    [f2(FCR),"FCR kolam (kontrol "+f2(FCR_CTRL)+")"]
+    [f2(FCR),"kg pakan per kg ikan (pakan pabrik saja "+f2(FCR_CTRL)+")"]
   ].map(x=>"<div><b>"+x[0]+"</b><span>"+x[1]+"</span></div>").join("");
   document.querySelectorAll("[data-tview]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tview===view)));
   if(focusId&&BY_ID[focusId]!=null){
@@ -68,7 +68,7 @@ function lookup(raw,scroll){
 function summary(){
   const w=CHAIN[0],f=CHAIN[2];
   $("tSumH").textContent="Pelet batch "+QR_ID+" berasal dari sisa dapur di Bogor";
-  $("tSumP").textContent="Dibuat "+f.date+" dari "+f0(WASTE)+" kg sisa makanan dapur SPPG Kota Bogor yang diolah larva BSF menjadi tepung maggot. Uji fisik lolos, uji lab gizi masih menunggu hasil. Di kolam mitra, FCR tercatat "+f2(FCR)+" (pelet pabrik saja "+f2(FCR_CTRL)+").";
+  $("tSumP").textContent="Dibuat "+f.date+" dari "+f0(WASTE)+" kg sisa makanan dapur SPPG Kota Bogor yang diolah larva BSF menjadi tepung maggot. Uji fisik lolos, uji lab gizi masih menunggu hasil. Di kolam mitra, 1 kg ikan butuh "+f2(FCR)+" kg pakan (pakan pabrik saja "+f2(FCR_CTRL)+" kg).";
 }
 function qr(){
   const box=$("tQr");if(!box||box.dataset.done)return;box.dataset.done="1";

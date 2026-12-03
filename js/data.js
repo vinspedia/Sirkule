@@ -9,8 +9,7 @@ window.SIRKULE = {
   inputs: {
     pabrik: 12000,   // factory pellet price, Rp/kg
     pend: 10500,     // Sirkule companion pellet price, Rp/kg
-    fk: 1.1,         // FCR of control pond (factory pellet only)
-    fu: 1.1,         // FCR of test pond
+    pakan: 1100,     // kg feed used per cycle (pakan / panen = FCR, 1.1)
     porsi: 25,       // % of ration replaced by companion pellet
     panen: 1000,     // kg fish per cycle
     mag: 30,         // % dried maggot in pellet

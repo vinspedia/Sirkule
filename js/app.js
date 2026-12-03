@@ -7,24 +7,39 @@ const D=window.SIRKULE,THRESH=D.maggotThreshold,S={};
 // Input defaults come from js/data.js so every page shares one set of assumptions.
 Object.entries(D.inputs).forEach(([k,v])=>{const el=$(k);if(el)el.value=v});
 function tone(el,ok){el.classList.toggle("good",ok);el.classList.toggle("bad",!ok)}
+// Farmer calculator: own pond (harvest, feed used, factory price) vs the same pond with Sirkule mixed in.
+// scen = change in feed needed per kg fish with Sirkule (0 same, -0.1 thriftier, +0.1 more wasteful).
+let scen=0;
+const RM=matchMedia("(prefers-reduced-motion:reduce)");
+// Roll the result number toward its new value so a change in the inputs reads as cause and effect.
+function roll(el,v,fmt){
+  const from=el._v===undefined?v:el._v;el._v=v;cancelAnimationFrame(el._raf);
+  if(RM.matches||from===v){el.textContent=fmt(v);return}
+  const t0=performance.now(),d=420;
+  const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(2,-10*k);el.textContent=fmt(from+(v-from)*(k<1?e:1));if(k<1)el._raf=requestAnimationFrame(step)};
+  el._raf=requestAnimationFrame(step);
+}
+const money=v=>(v>=0?"Hemat ":"Rugi ")+rp(Math.abs(v));
 function calc1(){
-  const pabrik=num("pabrik"),pend=num("pend"),porsi=num("porsi")/100,fk=num("fk"),fu=num("fu"),panen=num("panen");
+  const panen=Math.max(1,num("panen")),pakan=num("pakan"),pabrik=num("pabrik"),pend=num("pend"),porsi=num("porsi")/100;
   $("porsiV").textContent=Math.round(porsi*100)+"%";
-  const ransum=(1-porsi)*pabrik+porsi*pend,bk=fk*pabrik,bu=fu*ransum,sel=bk-bu,p=bk?sel/bk*100:0;
-  const txt=(sel>=0?"Hemat ":"Rugi ")+rp(Math.abs(sel));
-  $("r1").textContent=txt;tone($("r1"),sel>=0);
-  $("hH").textContent=txt;tone($("hH"),sel>=0);$("sH").textContent=txt;tone($("sH"),sel>=0);
-  if(document.activeElement!==$("fuH"))$("fuH").value=fu;
-  $("fuHV").textContent=fx(fu);
-  document.querySelectorAll("[data-fu]").forEach(c=>c.setAttribute("aria-pressed",String(Math.abs(+c.dataset.fu-fu)<.001)));
-  $("r1s").textContent="per kg ikan ("+pc(Math.abs(p))+" dari biaya pakan kontrol)";
-  const mx=Math.max(bk,bu,1);
-  $("b1").style.width=(bk/mx*100)+"%";$("b2").style.width=(bu/mx*100)+"%";
-  $("b1n").textContent=rp(bk);$("b2n").textContent=rp(bu);
-  S.ransum=ransum;S.bk=bk;S.sel=sel;S.p=p;
-  const maxFcr=ransum?fk*pabrik/ransum:0;
-  $("r1c").innerHTML="Supaya tidak rugi, FCR uji maksimal <strong>"+fx(maxFcr,3)+"</strong>. FCR lebih menentukan daripada selisih harga.";
-  $("r1t").textContent="Per siklus "+fx(panen,0)+" kg ikan: "+(sel>=0?"hemat ":"rugi ")+rp(Math.abs(sel*panen))+".";
+  const fk=pakan/panen,ransum=(1-porsi)*pabrik+porsi*pend,cost=(s)=>pakan*(1+s)*ransum;
+  const now=pakan*pabrik,mix=cost(scen),sel=now-mix;
+  S.fk=fk;S.fu=fk*(1+scen);S.ransum=ransum;S.bk=fk*pabrik;S.sel=S.bk-S.fu*ransum;S.p=now?sel/now*100:0;
+  roll($("r1"),sel,money);tone($("r1"),sel>=0);$("miniTxt").textContent=money(sel)+" per siklus";
+  $("r1s").textContent=sel>=0?"Biaya pakan turun "+pc(Math.abs(S.p))+" dibanding pakai pakan pabrik saja.":"Biaya pakan naik "+pc(Math.abs(S.p))+". Campuran ini tidak cocok kalau ikan jadi boros pakan.";
+  const mx=Math.max(now,mix,1);
+  $("b1").style.width=(now/mx*100)+"%";$("b2").style.width=(mix/mx*100)+"%";
+  $("b1n").textContent=rp(now);$("b2n").textContent=rp(mix);
+  const f0=n=>fx(n,0),limit=ransum?now/ransum:0;
+  $("an").innerHTML=[
+    "Sekarang, <b>"+fx(fk)+" kg pakan</b> menghasilkan 1 kg ikan. Biaya pakannya <b>"+rp(fk*pabrik)+"</b> per kg ikan.",
+    "Mencampur "+Math.round(porsi*100)+"% Sirkule membuat harga pakan turun dari "+rp(pabrik)+" jadi <b>"+rp(ransum)+"</b> per kg.",
+    "Batas aman: kamu tetap untung selama pakan yang habis <b>tidak lebih dari "+f0(limit)+" kg</b> per siklus (sekarang "+f0(pakan)+" kg)."
+  ].map(x=>"<li>"+x+"</li>").join("");
+  $("scTab").innerHTML=[[0,"Ikan tumbuh sama"],[-0.1,"Lebih irit pakan 10%"],[0.1,"Lebih boros pakan 10%"]].map(([s,l])=>{const v=now-cost(s);
+    return "<tr"+(s===scen?" class='on'":"")+"><td>"+l+"</td><td class='"+(v>=0?"good":"bad")+"'>"+(v>=0?"Hemat ":"Rugi ")+rp(Math.abs(v))+"</td></tr>"}).join("");
+  document.querySelectorAll("[data-sc]").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.sc===scen)));
 }
 function maggotCost(){const r=num("rend")/100,d=1000*r/D.freshToDry;return d?(num("limbah")+D.bsfInputPerTon)/d+num("kering"):0}
 function calc2(){
@@ -35,8 +50,8 @@ function calc2(){
   $("rows").innerHTML=rows.map(x=>"<tr><td>"+x[0]+"</td><td>"+rp(x[1])+"</td></tr>").join("")+
     "<tr class='total'><td>Biaya pokok bahan dan proses</td><td>"+rp(cost)+"</td></tr><tr><td>Harga jual</td><td>"+rp(num("hjual"))+"</td></tr>"+
     "<tr class='total'><td>Margin sebelum SDM, sewa, dan susut</td><td style='color:var(--"+(margin>=0?"good":"bad")+")'>"+rp(margin)+"</td></tr><tr><td>Pembanding: pelet pabrik</td><td>≈ "+rp(num("pabrik"))+"</td></tr>";
-  $("mc").textContent=rp(mc)+"/kg";$("sM").textContent=rp(mc)+"/kg";
-  S.mc=mc;S.margin=margin;const ok=mc<=THRESH;tone($("sM"),ok);
+  $("mc").textContent=rp(mc)+"/kg";
+  S.mc=mc;S.margin=margin;const ok=mc<=THRESH;
   $("gate").innerHTML="<span class='status "+(ok?"good":"bad")+"'>"+(ok?"Di bawah ambang ":"Di atas ambang ")+rp(THRESH)+"</span>";
   $("r2c").innerHTML="Kalau dijual langsung (eceran "+rp(D.maggotRetail)+"/kg), maggot "+mag+"% ini bernilai ≈ <strong>"+rp(mag/100*D.maggotRetail)+"</strong>. Harga grosir lebih rendah.";
 }
@@ -52,11 +67,12 @@ function calc3(){
 }
 function all(){calc1();calc2();calc3();renderLog()}
 document.querySelectorAll("input").forEach(i=>i.addEventListener("input",all));
-$("fuH").addEventListener("input",()=>{$("fu").value=$("fuH").value;all()});
-document.querySelectorAll(".chip[data-fu]").forEach(c=>c.addEventListener("click",()=>{$("fu").value=c.dataset.fu;all()}));
-const tabs=[...document.querySelectorAll(".tab")];
-function show(t){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on});t.scrollIntoView({block:"nearest",inline:"center"})}
-tabs.forEach((t,i)=>{t.addEventListener("click",()=>show(t));t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const v=tabs.filter(x=>!x.hidden),j=v.indexOf(t),n=v[(j+(e.key==="ArrowRight"?1:v.length-1))%v.length];n.focus();show(n)}})});
+document.querySelectorAll("[data-sc]").forEach(c=>c.addEventListener("click",()=>{scen=+c.dataset.sc;all()}));
+// Two tab lists (Aplikasi, Hitungan tim): each tab only toggles the panels of its own list.
+const tabs=[...document.querySelectorAll(".tab[role=tab]")];
+const sib=t=>[...t.parentElement.querySelectorAll(".tab[role=tab]")];
+function show(t){sib(t).forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on})}
+tabs.forEach(t=>{t.addEventListener("click",()=>show(t));t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const v=sib(t),j=v.indexOf(t),n=v[(j+(e.key==="ArrowRight"?1:v.length-1))%v.length];n.focus();show(n)}})});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let sampleFn=null,coll=null,pending=null;const entries=[];
 // Team number: the field in Pembukuan wins, else js/data.js. Without a number wa.me lets the user pick a contact.
@@ -67,7 +83,7 @@ function updateWA(){
   $("waUji").href=waLink("Halo Sirkule, "+who+" ingin ikut uji kolam gratis pelet pendamping.");
   $("waHero").href=$("waUji").href;$("waLacak").href=$("waUji").href;
   $("waMitra").href=waLink("Halo Sirkule, saya tertarik bermitra (pemasok limbah, pokdakan, atau pendamping).");
-  const rows=entries.filter(e=>(e.mitra||"")===$("nama").value.trim()).slice(0,5).map(e=>"Kolam "+e.kolam+": pakan "+e.pakan+" kg, naik "+e.tambah+" kg, FCR "+fx(e.fcr));
+  const rows=entries.filter(e=>(e.mitra||"")===$("nama").value.trim()).slice(0,5).map(e=>"Kolam "+e.kolam+": pakan "+e.pakan+" kg, ikan naik "+e.tambah+" kg, "+fx(e.fcr)+" kg pakan per kg ikan");
   $("waRekap").href=waLink("Rekap catatan kolam – "+$("nama").value+"\n"+(rows.join("\n")||"(belum ada catatan)"));
 }
 function bubble(t,who){const d=document.createElement("div");d.className="b "+who;d.textContent=t;const tm=document.createElement("span");tm.className="tm";tm.innerHTML=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":")+(who==="me"?'<svg class="tk" viewBox="0 0 16 11" width="16" height="11"><path d="M1 6l3 3 6-8M6 9l1 .5 7-9" fill="none" stroke="#53BDEB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':"");d.appendChild(tm);$("chat").appendChild(d);$("chat").scrollTop=1e9;return d}
@@ -75,10 +91,10 @@ const dt=t=>new Date(t).toLocaleString("id-ID",{day:"numeric",month:"short",hour
 function renderLog(){
   const me=$("nama").value.trim(),mine=entries.filter(e=>(e.mitra||"")===me),nm=e=>esc(e.mitra||"–")+(e.contoh?" (contoh)":"");
   $("log").innerHTML=mine.slice(0,8).map(e=>"<tr><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='5'>Belum ada catatan untuk "+esc(me||"mitra ini")+".</td></tr>";
-  $("ledger").innerHTML=entries.map(e=>"<tr><td>"+dt(e.t)+"</td><td>"+nm(e)+"</td><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='7'>Belum ada catatan. Kirim dari tab Catatan atau muat data contoh.</td></tr>";
+  $("ledger").innerHTML=entries.map(e=>"<tr><td>"+dt(e.t)+"</td><td>"+nm(e)+"</td><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='7'>Belum ada catatan. Kirim dari Aplikasi > Catat kolam, atau muat data contoh.</td></tr>";
   const by={};entries.forEach(e=>{const m=nm(e),v=by[m]||(by[m]={n:0,p:0,k:0});v.n++;v.p+=+e.pakan;v.k+=+e.tambah});
   $("sum").innerHTML=Object.entries(by).map(([m,v])=>{const f=v.p/v.k,sel=S.bk-f*S.ransum;return "<tr><td>"+m+"</td><td>"+v.n+"</td><td>"+fx(f)+"</td><td style='color:var(--"+(sel>=0?"good":"bad")+")'>"+(sel>=0?"Hemat ":"Rugi ")+rp(Math.abs(sel))+"</td></tr>"}).join("")||"<tr><td colspan='4'>Belum ada data.</td></tr>";
-  $("sC").textContent=entries.length;updateWA();
+  updateWA();
 }
 function localParse(t){
   const n=m=>m?parseFloat(m[1].replace(",",".")):0;
@@ -102,16 +118,16 @@ function commit(){
   const fcr=q.pakan/q.tambah,biaya=fcr*S.ransum,sel=S.bk-biaya;
   const e={t:Date.now(),mitra:$("nama").value.trim()||"Tanpa nama",kolam:q.kolam,pakan:q.pakan,tambah:q.tambah,fcr,biaya,raw:q.raw};
   entries.unshift(e);if(coll){coll.doc("log_"+e.t).set(e).catch(()=>{})}
-  bubble("Tercatat di buku. Kolam "+e.kolam+": FCR "+fx(fcr)+".\nBiaya pakan "+rp(biaya)+" per kg ikan, "+(sel>=0?"hemat ":"rugi ")+rp(Math.abs(sel))+" dibanding kontrol (FCR "+fx(num("fk"))+", pelet pabrik).","bot");
+  bubble("Tercatat. Kolam "+e.kolam+": "+fx(fcr)+" kg pakan untuk 1 kg ikan.\nBiaya pakan "+rp(biaya)+" per kg ikan, "+(sel>=0?"hemat ":"rugi ")+rp(Math.abs(sel))+" dibanding pakan pabrik saja.","bot");
   renderLog();
 }
-function ctx(){return "Pelet pendamping menggantikan "+num("porsi")+"% ransum. Harga pabrik "+rp(num("pabrik"))+"/kg, pendamping "+rp(num("pend"))+"/kg. FCR kontrol "+num("fk")+", FCR uji "+num("fu")+". Hasil: "+(S.sel>=0?"hemat ":"rugi ")+rp(Math.abs(S.sel))+" per kg ikan ("+pc(Math.abs(S.p))+"). Biaya maggot kering "+rp(S.mc)+"/kg (ambang "+rp(THRESH)+"). Margin pelet "+rp(S.margin)+"/kg. Rendemen larva "+num("rend")+"%. Tahap: A maggot, kasgot, layanan limbah; B pelet pendamping 25%; C pelet penuh hanya bila biaya maggot di bawah ambang. Gerbang pembuktian: minggu 6 biaya maggot ≤ Rp9.400/kg; minggu 10 hasil lab dan izin; minggu 16 FCR ≥ kontrol dengan biaya per kg ikan lebih rendah."}
+function ctx(){return "Pelet pendamping menggantikan "+num("porsi")+"% ransum. Harga pabrik "+rp(num("pabrik"))+"/kg, pendamping "+rp(num("pend"))+"/kg. FCR kontrol "+S.fk+", FCR uji "+S.fu+". Hasil: "+(S.sel>=0?"hemat ":"rugi ")+rp(Math.abs(S.sel))+" per kg ikan ("+pc(Math.abs(S.p))+"). Biaya maggot kering "+rp(S.mc)+"/kg (ambang "+rp(THRESH)+"). Margin pelet "+rp(S.margin)+"/kg. Rendemen larva "+num("rend")+"%. Tahap: A maggot, kasgot, layanan limbah; B pelet pendamping 25%; C pelet penuh hanya bila biaya maggot di bawah ambang. Gerbang pembuktian: minggu 6 biaya maggot ≤ Rp9.400/kg; minggu 10 hasil lab dan izin; minggu 16 FCR ≥ kontrol dengan biaya per kg ikan lebih rendah."}
 
 // Prepared answers (used when no AI runtime is available, e.g. on Vercel). Numbers are live.
 const F=D.finance;
 const FAQ={
   hemat:()=>{const drop=num("porsi")/100*(num("pabrik")-num("pend"))/num("pabrik")*100;
-    return "Selisih harga pelet ("+rp(num("pend"))+" vs "+rp(num("pabrik"))+") hanya berlaku di "+num("porsi")+"% ransum, jadi harga ransum cuma turun "+pc(drop)+". Hasil akhirnya ditentukan FCR: dengan FCR uji "+fx(num("fu"))+" vs kontrol "+fx(num("fk"))+", hasilnya "+(S.sel>=0?"hemat ":"rugi ")+rp(Math.abs(S.sel))+" per kg ikan.\n\nKe pokdakan: jangan janjikan angka hemat. Tawarkan uji kolam gratis berdampingan dengan kolam kontrol, catat pakan dan bobot lewat WhatsApp, lalu yang dijanjikan hanya hasil kolam mereka sendiri."},
+    return "Selisih harga pelet ("+rp(num("pend"))+" vs "+rp(num("pabrik"))+") hanya berlaku di "+num("porsi")+"% ransum, jadi harga ransum cuma turun "+pc(drop)+". Hasil akhirnya ditentukan FCR: dengan FCR uji "+fx(S.fu)+" vs kontrol "+fx(S.fk)+", hasilnya "+(S.sel>=0?"hemat ":"rugi ")+rp(Math.abs(S.sel))+" per kg ikan.\n\nKe pokdakan: jangan janjikan angka hemat. Tawarkan uji kolam gratis berdampingan dengan kolam kontrol, catat pakan dan bobot lewat WhatsApp, lalu yang dijanjikan hanya hasil kolam mereka sendiri."},
   beda:()=>"Sirkule bukan pengganti pelet pabrik, tapi pendamping sekitar "+num("porsi")+"% ransum. Bedanya: (1) protein dari tepung maggot BSF hasil limbah dapur, energi dari dedak lokal; (2) harga "+rp(num("pend"))+"/kg vs "+rp(num("pabrik"))+"/kg; (3) setiap karung punya QR batch yang bisa dilacak sampai sumber limbahnya; (4) pembeli dapat pencatatan FCR lewat WhatsApp, jadi manfaatnya terukur di kolam sendiri.\n\nYang belum terbukti: mutu nutrisi (menunggu uji lab proksimat) dan FCR di kolam nyata.",
   tahapc:()=>{const ok=S.mc<=THRESH;return "Biaya maggot kering sekarang "+rp(S.mc)+"/kg, "+(ok?"di bawah":"di atas")+" ambang "+rp(THRESH)+"/kg. "+(ok?"Dari sisi biaya Tahap C mulai masuk akal, tapi tetap menunggu hasil lab (terutama kadar lemak maggot) dan FCR kolam uji yang sama atau lebih baik dari kontrol.":"Jadi Tahap C belum layak. Tuas yang bisa diuji: rendemen larva lebih tinggi (sekarang "+num("rend")+"%), biaya ambil limbah lebih rendah, atau pengeringan lebih murah.")+"\n\nUrutannya tetap A (maggot, kasgot, layanan limbah) → B (pelet pendamping) → C, dan tiap tahap harus lolos gerbang pembuktian dulu."},
   pasokan:()=>"Untuk "+S.pok+" pokdakan, model butuh ±"+fx(S.limbahTon,0)+" ton limbah per tahun atau ±"+fx(S.hari,1)+" ton per hari, setara ±"+S.sppg+" dapur SPPG.\n\nCara menjaganya: (1) lebih dari satu jenis sumber, yaitu dapur SPPG, pasar, dan bank sampah; (2) mulai kecil, satu unit BSF dan satu uji kolam, baru naik skala; (3) layanan ambil limbah gratis di tahap awal supaya mitra mau memilah; (4) setiap setoran dicatat dengan ID limbah sehingga kekurangan pasokan langsung terlihat.\n\nKandidat mitra di BMC belum dikonfirmasi, jadi surat minat dari minimal satu mitra limbah adalah target minggu ke-24.",
@@ -145,8 +161,8 @@ renderLog();$("ask").disabled=true;
   }
   if(sampleFn){$("ask").disabled=false;$("askRow").hidden=false;$("ans").textContent="Pilih pertanyaan atau tulis sendiri. Asisten AI menjawab dengan angka yang sedang kamu atur."}
 })();
-const PAGES=["beranda","hitung","lacak","produk","bisnis"];
-const ALIAS={aplikasi:"hitung",tentang:"bisnis/tentang"};
+const PAGES=["beranda","aplikasi","lacak","produk","bisnis"];
+const ALIAS={hitung:"aplikasi",tentang:"beranda/tentang"};
 let lastPage=null,crumb=null,crumbBack=null;
 window.setCrumb=(label,page)=>{crumb={label,page,back:location.hash||"#beranda"}};
 function route(){
@@ -165,18 +181,37 @@ function route(){
   lastPage=pg;
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{location.hash="#"+b.dataset.go}));
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.from)setCrumb(b.dataset.from,b.dataset.fromPage);const t=$("t"+b.dataset.tab);show(t);if(location.hash==="#hitung")route();else location.hash="#hitung";t.focus({preventScroll:true})}));
+// data-tab="n" opens tab tn on whichever page holds it (Aplikasi, or Hitungan tim in Bisnis).
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.from)setCrumb(b.dataset.from,b.dataset.fromPage);const t=$("t"+b.dataset.tab),pg=t.closest("[data-page]").dataset.page;show(t);
+  const h=pg==="bisnis"?"#bisnis/alat":"#"+pg;if(location.hash===h)t.scrollIntoView({block:"start"});else location.hash=h;t.focus({preventScroll:true})}));
 $("crumbBack").addEventListener("click",()=>{const to=crumbBack;$("crumb").hidden=true;crumbBack=null;location.hash=to||"#beranda"});
-window.addEventListener("hashchange",route);
+window.addEventListener("hashchange",()=>{
+  const next=decodeURIComponent(location.hash.slice(1)).split("/")[0];
+  if(document.startViewTransition&&!RM.matches&&lastPage&&(ALIAS[next]||next||"beranda").split("/")[0]!==lastPage)document.startViewTransition(route);else route();
+});
 $("demo").addEventListener("click",()=>{const n=Date.now();[["Pokdakan Sinar Mina","A",120,100],["Pokdakan Sinar Mina","B",110,100],["Pokdakan Tirta Jaya","1",130,100],["Pokdakan Tirta Jaya","2",105,100],["Pokdakan Mina Subur","C",118,100]].forEach((x,i)=>{const fcr=x[2]/x[3];entries.push({t:n-i*864e5,mitra:x[0],kolam:x[1],pakan:x[2],tambah:x[3],fcr,biaya:fcr*S.ransum,contoh:true})});entries.sort((a,b)=>b.t-a.t);renderLog()});
 $("copy").addEventListener("click",async()=>{const tsv="Waktu\tMitra\tKolam\tPakan kg\tNaik kg\tFCR\tRp per kg ikan\n"+entries.map(e=>[dt(e.t),e.mitra||"",e.kolam,e.pakan,e.tambah,fx(+e.fcr),Math.round(e.biaya)].join("\t")).join("\n");try{await navigator.clipboard.writeText(tsv);$("copy").textContent="Tersalin, tempel di spreadsheet"}catch(e){$("copy").textContent="Gagal menyalin"}setTimeout(()=>{$("copy").textContent="Salin ke spreadsheet"},2500)});
-show($("t1"));route();all();
+show($("t1"));show($("t2"));route();all();
+// ---- Motion helpers: reveal lists once when they enter the view; pause the hero drift offscreen.
+if(document.documentElement.classList.contains("anim")&&"IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.25});
+  document.querySelectorAll(".steps,.sdg").forEach(el=>io.observe(el));
+  const img=document.querySelector(".gh-img");
+  new IntersectionObserver(es=>img.classList.toggle("paused",!es[0].isIntersecting)).observe(img);
+}else document.querySelectorAll(".steps,.sdg").forEach(el=>el.classList.add("in"));
+// Mobile: a small result bar follows the inputs while the full result card is off screen.
+(()=>{const card=document.querySelector("#p1 .result"),bar=$("miniRes");if(!("IntersectionObserver" in window))return;
+  bar.hidden=false;bar.classList.add("off");
+  const upd=()=>{const r=card.getBoundingClientRect();bar.classList.toggle("off",!card.offsetParent||r.top<innerHeight-40)};
+  new IntersectionObserver(upd).observe(card);addEventListener("scroll",upd,{passive:true});document.addEventListener("sirkule:page",()=>requestAnimationFrame(upd));document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>requestAnimationFrame(upd)));
+  bar.addEventListener("click",()=>card.scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"start"}));
+})();
 // ---- 3D packaging: one renderer shared by the Beranda hero and the Produk page.
 window.SIRKULE_QR_URL=location.href.split("#")[0]+"#lacak/"+D.batch.qrId;
 let v3d=null,v3dFailed=false;
 const HOT_ACTION={
   qr:()=>{setCrumb(lastPage==="produk"?"Produk":"Beranda",lastPage);location.hash="#lacak/"+D.batch.qrId},
-  mix:()=>{setCrumb(lastPage==="produk"?"Produk":"Beranda",lastPage);const t=$("t1");show(t);location.hash="#hitung"},
+  mix:()=>{setCrumb(lastPage==="produk"?"Produk":"Profil",lastPage);const t=$("t1");show(t);location.hash="#aplikasi"},
   pellet:()=>{if(lastPage==="produk")$("specStrip").scrollIntoView({behavior:"smooth",block:"center"});else{setCrumb("Beranda","beranda");location.hash="#produk"}}
 };
 function get3d(){
@@ -186,7 +221,7 @@ function get3d(){
 function setPressed(sel,fn){document.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",String(fn(b))))}
 let prodMode="foto";
 function show3d(page){
-  if(page!=="beranda"&&!(page==="produk"&&prodMode==="3d"))return;
+  if(!(page==="produk"&&prodMode==="3d"))return;
   get3d().then(api=>{
     if(!api)return;
     if(page==="beranda"){
