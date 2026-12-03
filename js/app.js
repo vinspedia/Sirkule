@@ -10,13 +10,23 @@ function tone(el,ok){el.classList.toggle("good",ok);el.classList.toggle("bad",!o
 // Farmer calculator: own pond (harvest, feed used, factory price) vs the same pond with Sirkule mixed in.
 // scen = change in feed needed per kg fish with Sirkule (0 same, -0.1 thriftier, +0.1 more wasteful).
 let scen=0;
+const RM=matchMedia("(prefers-reduced-motion:reduce)");
+// Roll the result number toward its new value so a change in the inputs reads as cause and effect.
+function roll(el,v,fmt){
+  const from=el._v===undefined?v:el._v;el._v=v;cancelAnimationFrame(el._raf);
+  if(RM.matches||from===v){el.textContent=fmt(v);return}
+  const t0=performance.now(),d=420;
+  const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(2,-10*k);el.textContent=fmt(from+(v-from)*(k<1?e:1));if(k<1)el._raf=requestAnimationFrame(step)};
+  el._raf=requestAnimationFrame(step);
+}
+const money=v=>(v>=0?"Hemat ":"Rugi ")+rp(Math.abs(v));
 function calc1(){
   const panen=Math.max(1,num("panen")),pakan=num("pakan"),pabrik=num("pabrik"),pend=num("pend"),porsi=num("porsi")/100;
   $("porsiV").textContent=Math.round(porsi*100)+"%";
   const fk=pakan/panen,ransum=(1-porsi)*pabrik+porsi*pend,cost=(s)=>pakan*(1+s)*ransum;
   const now=pakan*pabrik,mix=cost(scen),sel=now-mix;
   S.fk=fk;S.fu=fk*(1+scen);S.ransum=ransum;S.bk=fk*pabrik;S.sel=S.bk-S.fu*ransum;S.p=now?sel/now*100:0;
-  $("r1").textContent=(sel>=0?"Hemat ":"Rugi ")+rp(Math.abs(sel));tone($("r1"),sel>=0);
+  roll($("r1"),sel,money);tone($("r1"),sel>=0);$("miniTxt").textContent=money(sel)+" per siklus";
   $("r1s").textContent=sel>=0?"Biaya pakan turun "+pc(Math.abs(S.p))+" dibanding pakai pakan pabrik saja.":"Biaya pakan naik "+pc(Math.abs(S.p))+". Campuran ini tidak cocok kalau ikan jadi boros pakan.";
   const mx=Math.max(now,mix,1);
   $("b1").style.width=(now/mx*100)+"%";$("b2").style.width=(mix/mx*100)+"%";
@@ -175,10 +185,27 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.from)setCrumb(b.dataset.from,b.dataset.fromPage);const t=$("t"+b.dataset.tab),pg=t.closest("[data-page]").dataset.page;show(t);
   const h=pg==="bisnis"?"#bisnis/alat":"#"+pg;if(location.hash===h)t.scrollIntoView({block:"start"});else location.hash=h;t.focus({preventScroll:true})}));
 $("crumbBack").addEventListener("click",()=>{const to=crumbBack;$("crumb").hidden=true;crumbBack=null;location.hash=to||"#beranda"});
-window.addEventListener("hashchange",route);
+window.addEventListener("hashchange",()=>{
+  const next=decodeURIComponent(location.hash.slice(1)).split("/")[0];
+  if(document.startViewTransition&&!RM.matches&&lastPage&&(ALIAS[next]||next||"beranda").split("/")[0]!==lastPage)document.startViewTransition(route);else route();
+});
 $("demo").addEventListener("click",()=>{const n=Date.now();[["Pokdakan Sinar Mina","A",120,100],["Pokdakan Sinar Mina","B",110,100],["Pokdakan Tirta Jaya","1",130,100],["Pokdakan Tirta Jaya","2",105,100],["Pokdakan Mina Subur","C",118,100]].forEach((x,i)=>{const fcr=x[2]/x[3];entries.push({t:n-i*864e5,mitra:x[0],kolam:x[1],pakan:x[2],tambah:x[3],fcr,biaya:fcr*S.ransum,contoh:true})});entries.sort((a,b)=>b.t-a.t);renderLog()});
 $("copy").addEventListener("click",async()=>{const tsv="Waktu\tMitra\tKolam\tPakan kg\tNaik kg\tFCR\tRp per kg ikan\n"+entries.map(e=>[dt(e.t),e.mitra||"",e.kolam,e.pakan,e.tambah,fx(+e.fcr),Math.round(e.biaya)].join("\t")).join("\n");try{await navigator.clipboard.writeText(tsv);$("copy").textContent="Tersalin, tempel di spreadsheet"}catch(e){$("copy").textContent="Gagal menyalin"}setTimeout(()=>{$("copy").textContent="Salin ke spreadsheet"},2500)});
 show($("t1"));show($("t2"));route();all();
+// ---- Motion helpers: reveal lists once when they enter the view; pause the hero drift offscreen.
+if(document.documentElement.classList.contains("anim")&&"IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.25});
+  document.querySelectorAll(".steps,.sdg").forEach(el=>io.observe(el));
+  const img=document.querySelector(".gh-img");
+  new IntersectionObserver(es=>img.classList.toggle("paused",!es[0].isIntersecting)).observe(img);
+}else document.querySelectorAll(".steps,.sdg").forEach(el=>el.classList.add("in"));
+// Mobile: a small result bar follows the inputs while the full result card is off screen.
+(()=>{const card=document.querySelector("#p1 .result"),bar=$("miniRes");if(!("IntersectionObserver" in window))return;
+  bar.hidden=false;bar.classList.add("off");
+  const upd=()=>{const r=card.getBoundingClientRect();bar.classList.toggle("off",!card.offsetParent||r.top<innerHeight-40)};
+  new IntersectionObserver(upd).observe(card);addEventListener("scroll",upd,{passive:true});document.addEventListener("sirkule:page",()=>requestAnimationFrame(upd));document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>requestAnimationFrame(upd)));
+  bar.addEventListener("click",()=>card.scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"start"}));
+})();
 // ---- 3D packaging: one renderer shared by the Beranda hero and the Produk page.
 window.SIRKULE_QR_URL=location.href.split("#")[0]+"#lacak/"+D.batch.qrId;
 let v3d=null,v3dFailed=false;
