@@ -40,7 +40,7 @@ document.querySelectorAll("[data-bscroll]").forEach(b=>b.addEventListener("click
 $("kpi").innerHTML=[
   [jt(F.investment),"investasi awal (mesin, unit BSF, izin)"],
   [F.paybackMonths+" bulan","perkiraan balik modal ("+String(F.paybackYears).replace(".",",")+" tahun)"],
-  [pc(F.irr),"IRR, sedikit di atas tingkat diskonto "+F.discount+"%"],
+  [pc(F.irr),"IRR, di atas tingkat diskonto "+F.discount+"%"],
   [jt(F.npv),"NPV pada tingkat diskonto "+F.discount+"%"]
 ].map(x=>"<div><b>"+x[0]+"</b><span>"+x[1]+"</span></div>").join("");
 const mx=Math.max(...F.netProfit.map(Math.abs));

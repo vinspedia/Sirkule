@@ -13,13 +13,13 @@ window.SIRKULE = {
     porsi: 25,       // % of ration replaced by companion pellet
     panen: 1000,     // kg fish per cycle
     mag: 30,         // % dried maggot in pellet
-    rend: 12,        // % fresh larva yield per kg waste
+    rend: 12.5,        // % fresh larva yield per kg waste
     hjual: 10500,    // selling price, Rp/kg
     dedak: 5500,     // rice bran, Rp/kg
     lain: 8000,      // other ingredients, Rp/kg
     limbah: 120000,  // waste pickup cost, Rp/ton
     kering: 2500,    // drying cost, Rp/kg dried maggot
-    pok: 20          // pokdakan served (2029 target)
+    pok: 22          // pokdakan served (2029 target)
   },
   // Highest dried-maggot cost that still leaves a 15% contribution margin at Rp10.500.
   maggotThreshold: 9400,
@@ -28,31 +28,31 @@ window.SIRKULE = {
   bsfInputPerTon: 20000,     // BSF supporting material per ton waste
   freshToDry: 3,             // kg fresh larva per kg dried maggot
   kasgotPerWaste: 0.15,      // kasgot (frass) per kg waste
-  pelletPerPokdakan: 12,     // ton pellet per pokdakan per year
+  pelletPerPokdakan: 255 / 22,     // ton pellet per pokdakan per year
   wastePerSppg: 0.7,         // ton waste per SPPG kitchen per day
   operatingDays: 300,
 
-  // Financial model: (PELET 718) Full Financial Analysis.xlsx, base scenario.
+  // Financial model: proposal + Lampiran keuangan (asumsi, PPh 2028 diasumsikan 0).
   finance: {
     years: [2027, 2028, 2029],
-    sales: [610312500, 1798453125, 3342642188],
-    pelletTon: [45, 135, 240],
+    sales: [786550000, 1981113750, 3531900094],
+    pelletTon: [60, 150, 255],
     pelletPrice: [10500, 11025, 11576],
-    netProfit: [-110975000, 173940714, 516258311],
-    totalCost2029: 2762576670,
-    pelletShare2029: 83.1,   // % of 2029 sales
-    cost2029: [              // % of 2029 total expenses
-      ["Bahan baku", 61.9], ["SDM", 16.3], ["Kemasan, angkut", 6.7],
-      ["Listrik dan air", 6.7], ["Lain-lain", 4.5], ["Penyusutan", 4.0]
+    netProfit: [-30571000, 252326173, 577021680],
+    totalCost2029: 2883561128,
+    pelletShare2029: 83.6,
+    cost2029: [
+      ["Bahan baku", 61.3], ["SDM", 15.6], ["Listrik dan air", 6.8],
+      ["Kemasan, angkut", 6.5], ["Lain-lain", 5.4], ["Penyusutan dan amortisasi", 4.4]
     ],
-    prices2029: { maggot: 38588, kasgot: 1102, wasteService: 27562 },
-    wasteServicePrice2027: 25000,
-    investment: 546000000,
-    funding: 1235287500, equity: 1135287500, loan: 100000000, loanRate: 9, loanYears: 3,
-    bsfUnits: 7, bsfInvest: 280000000, machineInvest: 140000000,
-    paybackMonths: 29, paybackYears: 2.42,
-    irr: 20.9, discount: 20, npv: 11101370,
-    bepTon2027: 79
+    prices2029: { maggot: 38588, kasgot: 1103, wasteService: 55125 },
+    wasteServicePrice2027: 50000,
+    investment: 633500000, peakFunding: 449371000,
+    funding: 1418621000, equity: 1318621000, loan: 100000000, loanRate: 9, loanYears: 3,
+    bsfUnits: 7, bsfInvest: 280000000, machineInvest: 155000000,
+    paybackMonths: 28, paybackYears: 2.32,
+    irr: 31.1, discount: 20, npv: 117066462,
+    bepTon2027: 68
   },
 
   // Demo batch for the Lacak page (fictional, consistent with the assumptions above).

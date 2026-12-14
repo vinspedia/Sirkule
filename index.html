@@ -54,7 +54,7 @@
   <div class="stats">
     <div><b>100.386 ton</b><span>lele dipanen di Kabupaten Bogor (2024)</span></div>
     <div><b>60–70%</b><span>biaya budidaya lele habis untuk pakan</span></div>
-    <div><b>±3.400 ton</b><span>sisa makanan yang ingin kami olah per tahun (target 2029)</span></div>
+    <div><b>1.956 ton</b><span>sisa makanan yang ingin kami olah per tahun (target 2029)</span></div>
   </div>
 
   <div class="sec"><h2>Cara kerjanya</h2>
@@ -68,9 +68,9 @@
 
   <div class="sec"><h2>Tujuan pembangunan berkelanjutan (SDGs) yang kami kejar</h2>
     <div class="sdg">
-      <article style="--c:#BF8B2E;--t:#2B1D00"><span class="n">12</span><h3>Konsumsi dan produksi bertanggung jawab</h3><p>Sisa makanan tidak dibuang, tapi diolah jadi pakan. Target ±3.400 ton per tahun.</p></article>
+      <article style="--c:#BF8B2E;--t:#2B1D00"><span class="n">12</span><h3>Konsumsi dan produksi bertanggung jawab</h3><p>Sisa makanan tidak dibuang, tapi diolah jadi pakan. Target 1.956 ton per tahun.</p></article>
       <article style="--c:#DDA63A;--t:#2B1D00"><span class="n">2</span><h3>Tanpa kelaparan</h3><p>Protein lokal untuk lele. Ikannya kembali ke dapur program makan bergizi.</p></article>
-      <article style="--c:#A21942"><span class="n">8</span><h3>Pekerjaan layak dan pertumbuhan ekonomi</h3><p>Biaya pakan pembudidaya turun. Target 20 kelompok pembudidaya dan 9 lapangan kerja lokal.</p></article>
+      <article style="--c:#A21942"><span class="n">8</span><h3>Pekerjaan layak dan pertumbuhan ekonomi</h3><p>Biaya pakan pembudidaya turun. Target 22 kelompok pembudidaya dan 9 lapangan kerja lokal.</p></article>
       <article style="--c:#3F7E44"><span class="n">13</span><h3>Penanganan perubahan iklim</h3><p>Sisa makanan yang diolah tidak membusuk di TPA, jadi gas metana berkurang.</p></article>
     </div>
     <p class="note">Angka di atas adalah target sampai 2029, belum hasil.</p>
@@ -97,6 +97,7 @@
   <div class="tabs" role="tablist" aria-label="Menu aplikasi">
     <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><svg class="ic"><use href="#i-calc"/></svg>Hitung hemat</button>
     <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false"><svg class="ic"><use href="#i-chat"/></svg>Catat kolam</button>
+    <button class="tab" role="tab" id="t7" aria-controls="p7" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg>Rapor Kolam</button>
     <a class="tab" href="#lacak"><svg class="ic"><use href="#i-qr"/></svg>Cek karung</a>
   </div>
 
@@ -144,6 +145,17 @@
         <a class="btn wa" id="waRekap" target="_blank" rel="noopener" style="margin-top:14px">Kirim rekap ke WhatsApp</a>
       </div></div></div>
     <p class="note">Ini simulasi. Versi nyata berjalan di WhatsApp Business.</p>
+  </section>
+
+  <section class="panel" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
+    <p class="sub" style="margin-top:0">Ringkasan dari catatan WhatsApp untuk kelompok pada tab Catat kolam. Data simulasi, tersimpan di perangkat ini saja.</p>
+    <div class="field" style="max-width:260px"><label for="tebar">Jumlah tebar (ekor)</label><input type="number" id="tebar" value="1000" min="1" step="100" inputmode="numeric"></div>
+    <div class="proof" id="rapor" aria-live="polite"></div>
+    <div class="result" style="margin-top:16px"><h3>Status data</h3><div class="tw"><table><thead><tr><th>Kolam</th><th>Pakan</th><th>Ikan naik</th><th>FCR</th><th>Status</th></tr></thead><tbody id="verif"></tbody></table></div>
+      <p class="note">Masuk sebagai Penyuluh untuk menandai data terverifikasi.</p></div>
+    <div class="result" id="dampak" style="margin-top:16px"><h3>Laporan dampak untuk SPPG</h3><div class="tw"><table><tbody id="dampakRows"></tbody></table></div>
+      <p class="note">Data simulasi prototipe, bukan hasil lapangan.</p>
+      <button class="btn" type="button" id="cetak">Cetak atau simpan PDF</button></div>
   </section>
 </section>
 
@@ -261,7 +273,7 @@
   <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2">
     <div class="split"><div>
       <div class="field"><label for="mag">Maggot kering dalam pelet: <span class="val" id="magV">30%</span></label><input type="range" id="mag" min="0" max="50" value="30"></div>
-      <div class="field"><label for="rend">Rendemen larva segar per kg limbah: <span class="val" id="rendV">12%</span></label><input type="range" id="rend" min="6" max="20" value="12"></div>
+      <div class="field"><label for="rend">Rendemen larva segar per kg limbah: <span class="val" id="rendV">12%</span></label><input type="range" id="rend" min="6" max="20" step="0.5" value="12.5"></div>
       <div class="field"><label for="hjual">Harga jual pelet (Rp/kg)</label><input type="number" id="hjual" value="10500" min="0" step="100" inputmode="numeric"></div>
       <details><summary>Ubah harga bahan dan biaya</summary><div class="g2">
         <div><label for="dedak">Dedak (Rp/kg)</label><input type="number" id="dedak" value="5500" min="0" step="100" inputmode="numeric"></div>
@@ -278,13 +290,13 @@
     <details class="more"><summary>Cara hitung</summary><p>Dedak mengisi sisa formulasi (80% − porsi maggot), bahan lain tetap 20%. Biaya maggot = (ambil limbah + bahan BSF Rp20.000/ton) ÷ maggot kering per ton limbah + pengeringan. Ambang Rp9.400/kg = biaya maggot tertinggi yang masih menyisakan margin 15% pada harga Rp10.500.</p></details>
   </section>
   <section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
-    <label for="pok">Jumlah pokdakan yang dilayani: <span class="val" id="pokV">20</span></label>
-    <input type="range" id="pok" min="2" max="20" value="20">
+    <label for="pok">Jumlah pokdakan yang dilayani: <span class="val" id="pokV">22</span></label>
+    <input type="range" id="pok" min="2" max="22" value="22">
     <div class="pondph" role="img" aria-label="Kolam lele terpal"><span>Kolam terpal pokdakan, tempat hasil pakan dicatat</span></div>
     <ol class="loop" id="loop"></ol>
     <div class="back"><svg class="ic"><use href="#i-loop"/></svg>Sisa makanan warung dan SPPG kembali jadi limbah di langkah 1</div>
     <div class="side" id="kas"></div>
-    <details class="more"><summary>Asumsi</summary><p>Rendemen dan porsi maggot ikut tab Biaya pelet. 20 pokdakan adalah target 2029; mulainya dari satu unit BSF dan satu uji kolam. Per pokdakan 12 ton pelet/tahun, 300 hari operasi, 0,7 ton limbah/hari per SPPG.</p></details>
+    <details class="more"><summary>Asumsi</summary><p>Rendemen dan porsi maggot ikut tab Biaya pelet. 22 pokdakan adalah target 2029; mulainya dari satu unit BSF dan satu uji kolam. Per pokdakan ±11,6 ton pelet/tahun, 300 hari operasi, 0,7 ton limbah/hari per SPPG.</p></details>
   </section>
   <section class="panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
     <ol class="flow" style="margin-top:0" aria-label="Alur pembukuan otomatis"><li style="--i:0">Mitra kirim pesan WhatsApp</li><li style="--i:1">AI membaca angka</li><li style="--i:2">Mitra balas YA</li><li style="--i:3">Masuk buku otomatis</li></ol>
@@ -318,5 +330,7 @@
 <script src="js/produk3d.js" defer></script>
 <script src="js/bisnis.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/rapor.js" defer></script>
+<script src="js/akun.js" defer></script>
 </body>
 </html>

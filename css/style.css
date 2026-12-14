@@ -458,3 +458,24 @@ table.sc{width:100%;border-collapse:collapse;margin-top:8px;font-size:.93rem}
 @keyframes vtOut{to{opacity:0}}
 @keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.panel:not([hidden]){animation:none}.fill,.sc td,.minires,.sdg .n,.paths .path,.paths .path .ic:last-child{transition:none}.sdg article:hover .n{transform:none}::view-transition-new(root),::view-transition-old(root){animation-duration:.01s}}
+
+/* ---- Perbaikan mockup WhatsApp di HP: kolom grid boleh menyusut, teks bubble terbaca ---- */
+.split>*,.panel,.phone,.phone .chat,.phone .send,.phone .inp,.phone .inp input[type=text]{min-width:0}
+.phone{max-width:420px}
+.phone .chat{overflow-x:hidden}
+.b{overflow-wrap:anywhere}
+.b.me{color:var(--wa-ink)}
+@media (max-width:820px){.split,#p1 .split{grid-template-columns:minmax(0,1fr)}}
+/* ---- Akun (simulasi) dan Rapor Kolam ---- */
+.lg-btn{border:1px solid var(--pond);background:var(--surface);color:var(--pond);border-radius:999px;padding:8px 16px;min-height:40px;font:600 .86rem var(--body);cursor:pointer;white-space:nowrap}
+.lg-dlg{border:0;border-radius:20px;padding:22px;width:min(360px,calc(100vw - 32px));background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.lg-dlg::backdrop{background:rgba(15,27,45,.55)}
+.lg-dlg p{margin:6px 0 10px;font-size:.85rem;color:var(--muted)}
+.lg-dlg input,.lg-dlg select,.lg-dlg button{display:block;width:100%;margin-top:8px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);font:600 .95rem var(--body);background:var(--surface);color:var(--ink)}
+.lg-dlg button{cursor:pointer}
+.lg-dlg .pri{background:var(--pond);color:var(--pond-ink);border-color:var(--pond)}
+@media print{body.cetak *{visibility:hidden}body.cetak #dampak,body.cetak #dampak *{visibility:visible}body.cetak #dampak{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none}body.cetak #dampak button{display:none}}
+#p7 table{min-width:0;width:100%}
+#p7 th,#p7 td{white-space:normal;padding:8px 4px;text-align:left}
+#dampakRows td{text-align:right;font-weight:700;color:var(--ink)}
+#dampak .btn{margin-top:10px}
