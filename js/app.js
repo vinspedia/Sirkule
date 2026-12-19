@@ -206,6 +206,15 @@ if(document.documentElement.classList.contains("anim")&&"IntersectionObserver" i
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.25});
   document.querySelectorAll(".steps,.sdg").forEach(el=>io.observe(el));
 }else document.querySelectorAll(".steps,.sdg").forEach(el=>el.classList.add("in"));
+// Muncul halus saat digulir: kartu dan bagian halaman naik pelan, sekali saja. Hanya jika gerak diizinkan.
+if(document.documentElement.classList.contains("anim")&&"IntersectionObserver" in window){
+  const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("rv-in");rv.unobserve(e.target)}}),{threshold:.08,rootMargin:"0px 0px -6% 0px"});
+  const arm=()=>document.querySelectorAll("[data-page]:not([data-page=beranda]) .card,[data-page=beranda] .sec,.fv-full .fv-copy~*").forEach(el=>{if(el.dataset.rv||el.closest("details"))return;el.dataset.rv="1";if(el.getBoundingClientRect().top<innerHeight*.9&&el.getBoundingClientRect().height)return;el.classList.add("rv");rv.observe(el)});
+  // Cadangan: jika pengamat terlewat (mis. di dalam <details>), cek posisi saat menggulir.
+  let tk=0;const sweep=()=>{tk=0;document.querySelectorAll(".rv:not(.rv-in)").forEach(el=>{const r=el.getBoundingClientRect();if(r.height&&r.top<innerHeight*.94&&r.bottom>0)el.classList.add("rv-in")})};
+  addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(sweep)},{passive:true});
+  arm();document.addEventListener("sirkule:page",()=>setTimeout(arm,60));
+}
 // Mobile: a small result bar follows the inputs while the full result card is off screen.
 (()=>{const card=document.querySelector("#p1 .result"),bar=$("miniRes");if(!("IntersectionObserver" in window))return;
   bar.hidden=false;bar.classList.add("off");

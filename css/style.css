@@ -552,3 +552,10 @@ html:not([data-role="admin"]) [data-admin]{display:none!important}
 .rolesel{flex:none}.rolesel select{font:600 .85rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;max-width:130px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:700px){.rolesel select{font-size:.78rem;padding:6px 8px;max-width:116px}}
+
+/* Muncul halus saat digulir */
+.anim .rv:not(.rv-in){opacity:0;transform:translateY(18px)}
+.anim .rv{transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.card{transition:transform .2s var(--ease),box-shadow .2s}
+@media (hover:hover){.anim a.card:hover,.anim button.card:hover,.anim .card[data-go]:hover{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}}
