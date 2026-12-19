@@ -202,12 +202,10 @@ window.addEventListener("hashchange",()=>{
 $("demo").addEventListener("click",()=>{const n=Date.now();[["Pokdakan Sinar Mina","A",120,100],["Pokdakan Sinar Mina","B",110,100],["Pokdakan Tirta Jaya","1",130,100],["Pokdakan Tirta Jaya","2",105,100],["Pokdakan Mina Subur","C",118,100]].forEach((x,i)=>{const fcr=x[2]/x[3];entries.push({t:n-i*864e5,mitra:x[0],kolam:x[1],pakan:x[2],tambah:x[3],fcr,biaya:fcr*S.ransum,contoh:true})});entries.sort((a,b)=>b.t-a.t);renderLog()});
 $("copy").addEventListener("click",async()=>{const tsv="Waktu\tMitra\tKolam\tPakan kg\tNaik kg\tFCR\tRp per kg ikan\n"+entries.map(e=>[dt(e.t),e.mitra||"",e.kolam,e.pakan,e.tambah,fx(+e.fcr),Math.round(e.biaya)].join("\t")).join("\n");try{await navigator.clipboard.writeText(tsv);$("copy").textContent="Tersalin, tempel di spreadsheet"}catch(e){$("copy").textContent="Gagal menyalin"}setTimeout(()=>{$("copy").textContent="Salin ke spreadsheet"},2500)});
 show($("t1"));show($("t2"));route();all();
-// ---- Motion helpers: reveal lists once when they enter the view; pause the hero drift offscreen.
+// ---- Motion helpers: reveal lists once when they enter the view.
 if(document.documentElement.classList.contains("anim")&&"IntersectionObserver" in window){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.25});
   document.querySelectorAll(".steps,.sdg").forEach(el=>io.observe(el));
-  const img=document.querySelector(".gh-img");
-  new IntersectionObserver(es=>img.classList.toggle("paused",!es[0].isIntersecting)).observe(img);
 }else document.querySelectorAll(".steps,.sdg").forEach(el=>el.classList.add("in"));
 // Mobile: a small result bar follows the inputs while the full result card is off screen.
 (()=>{const card=document.querySelector("#p1 .result"),bar=$("miniRes");if(!("IntersectionObserver" in window))return;
