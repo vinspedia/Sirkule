@@ -1,0 +1,69 @@
+// Run: node --test
+const test = require("node:test");
+const assert = require("node:assert");
+const handler = require("../api/telegram.js");
+const { parse, onButton, onMessage, secretFor } = handler;
+
+test("parses feed messages", () => {
+  assert.deepStrictEqual(parse("kolam A dikasih 2 karung"), { kolam: "A", pakan: 50, tambah: null });
+  assert.deepStrictEqual(parse("Kolam b pakan 120 kg ikan naik 100 kg"), { kolam: "B", pakan: 120, tambah: 100 });
+  assert.deepStrictEqual(parse("kolam 2 pakan 1.100 kg, naik 1.000 kg"), { kolam: "2", pakan: 1100, tambah: 1000 });
+  assert.deepStrictEqual(parse("pakan 7,5 kg"), { kolam: "-", pakan: 7.5, tambah: null });
+  assert.strictEqual(parse("halo"), null);
+  assert.strictEqual(parse("pakan 0 kg"), null);
+});
+
+test("button flow ends with the website FCR formula", () => {
+  const data = (reply) => reply.reply_markup.inline_keyboard.flat().map((b) => b.callback_data);
+  assert.ok(data(onButton("catat")).includes("k:A"));
+  assert.ok(data(onButton("k:A")).includes("p:A:50"));
+  assert.ok(data(onButton("p:A:50")).includes("ya:A:50:0"));
+  assert.match(onButton("ya:A:50:0").text, /Tercatat/);
+  const full = onButton("ya:B:120:100").text;
+  assert.match(full, /FCR 1,2 /);
+  assert.match(full, /Rp13\.950 per kg ikan, rugi Rp750 /); // 1.2 x 11625 vs 1.1 x 12000
+});
+
+test("commands, photo, voice, unknown text", () => {
+  assert.match(onMessage({ text: "/start" }).text, /Halo/);
+  assert.match(onMessage({ text: "/rapor@SirkuleBot" }).text, /DATA CONTOH/);
+  assert.match(onMessage({ photo: [{}] }).text, /fase pilot/);
+  assert.match(onMessage({ voice: {} }).text, /fase pilot/);
+  assert.match(onMessage({ text: "apa kabar" }).text, /Belum terbaca/);
+});
+
+test("callback data fits Telegram's 64 byte limit", () => {
+  const big = onMessage({ text: "kolam 12 pakan 99999,999 kg naik 99999,999 kg" });
+  for (const b of big.reply_markup.inline_keyboard.flat()) assert.ok(Buffer.byteLength(b.callback_data) <= 64);
+});
+
+test("webhook rejects strangers, answers Telegram, sets itself up", async () => {
+  const calls = [];
+  global.fetch = async (url, opt) => {
+    calls.push([url.split("/").pop(), JSON.parse(opt.body)]);
+    return { json: async () => ({ ok: true }) };
+  };
+  const run = async (req) => {
+    const res = { code: 0, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, end() { return this; } };
+    await handler({ headers: {}, query: {}, ...req }, res);
+    return res;
+  };
+
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  assert.deepStrictEqual((await run({ method: "GET" })).body, { configured: false });
+  assert.strictEqual((await run({ method: "POST" })).code, 401);
+
+  process.env.TELEGRAM_BOT_TOKEN = "test-token";
+  assert.strictEqual((await run({ method: "POST", body: {} })).code, 401);
+  assert.strictEqual(calls.length, 0);
+
+  const headers = { "x-telegram-bot-api-secret-token": secretFor("test-token") };
+  await run({ method: "POST", headers, body: { callback_query: { id: "1", data: "catat", message: { chat: { id: 5 } } } } });
+  assert.deepStrictEqual(calls.map((c) => c[0]), ["answerCallbackQuery", "sendMessage"]);
+  assert.strictEqual(calls[1][1].chat_id, 5);
+
+  const setup = await run({ method: "GET", query: { setup: "1" } });
+  assert.strictEqual(setup.body.webhook, true);
+  assert.strictEqual(calls[2][1].url, "https://sirkule.vercel.app/api/telegram");
+  delete process.env.TELEGRAM_BOT_TOKEN;
+});

@@ -19,3 +19,10 @@ Buka `index.html` di browser, atau sajikan folder ini lewat hosting statis (Verc
 - Semua angka berasal dari asumsi proposal dan model keuangan, dan data halaman Lacak adalah simulasi.
 - Tanya AI dan penyimpanan catatan memakai `window.claude` (runtime artefak claude.ai). Di hosting lain keduanya nonaktif, sementara kalkulator tetap jalan.
 - Library eksternal: Google Fonts, qrcodejs 1.0.0 dan three.js r128 dari cdnjs.
+
+## Bot Telegram (prototipe)
+`api/telegram.js` berjalan sebagai fungsi Vercel (tanpa database; catatan tidak disimpan). Pasang:
+1. Buat bot di `@BotFather`, simpan tokennya di Vercel → Settings → Environment Variables sebagai `TELEGRAM_BOT_TOKEN`.
+2. Redeploy, lalu buka `https://sirkule.vercel.app/api/telegram?setup=1` sekali.
+
+Tes: `node --test`.
