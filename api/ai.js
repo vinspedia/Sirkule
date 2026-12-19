@@ -15,7 +15,8 @@ function sa() {
   } catch { return null; }
 }
 const MODELS = () => process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : sa() ? ["gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash"] : ["gemini-flash-latest"];
-let modelOk = "";
+let modelOk = null;
+const LOKASI = ["global", "us-central1"];
 const aktif = () => !!(sa() || process.env.GEMINI_API_KEY);
 
 let token = { v: "", exp: 0 };
@@ -48,11 +49,11 @@ const konteks = () =>
 async function gemini(parts, json) {
   const acc = sa();
   const auth = acc ? { authorization: "Bearer " + (await accessToken(acc)) } : { "x-goog-api-key": process.env.GEMINI_API_KEY };
-  const list = modelOk ? [modelOk] : MODELS();
+  const list = modelOk ? [modelOk] : MODELS().flatMap((m) => (acc ? LOKASI : [""]).map((l) => [m, l]));
   let last = "";
-  for (const m of list) {
+  for (const [m, loc] of list) {
     const url = acc
-      ? `https://aiplatform.googleapis.com/v1/projects/${acc.project_id}/locations/global/publishers/google/models/${m}:generateContent`
+      ? `https://${loc === "global" ? "" : loc + "-"}aiplatform.googleapis.com/v1/projects/${acc.project_id}/locations/${loc}/publishers/google/models/${m}:generateContent`
       : `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
     const r = await fetch(url, {
       method: "POST",
@@ -63,9 +64,9 @@ async function gemini(parts, json) {
       }),
       signal: AbortSignal.timeout(20000),
     });
-    if (r.status === 404 && list.length > 1) { last = m; console.error("gemini model not found", m); continue; }
+    if (r.status === 404 && list.length > 1) { last = m; console.error("gemini 404", m, loc, (await r.text()).slice(0, 400)); continue; }
     if (!r.ok) { console.error("gemini", r.status, m, (await r.text()).slice(0, 200)); throw new Error("ai"); }
-    modelOk = m;
+    modelOk = [m, loc];
     const out = await r.json();
     return (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
   }
