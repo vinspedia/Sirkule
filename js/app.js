@@ -166,6 +166,8 @@ renderLog();$("ask").disabled=true;
   if(sampleFn){$("ask").disabled=false;$("askRow").hidden=false;$("ans").textContent="Pilih pertanyaan atau tulis sendiri. Asisten AI menjawab dengan angka yang sedang Anda atur."}
 })();
 const PAGES=["beranda","aplikasi","lacak","produk","bisnis"];
+// Role switch (client-side view only, not a login): the Bisnis section is shown to Admin only.
+const isAdmin=()=>document.documentElement.dataset.role==="admin";
 const ALIAS={hitung:"aplikasi",tentang:"beranda/tentang"};
 let lastPage=null,crumb=null,crumbBack=null;
 window.setCrumb=(label,page)=>{crumb={label,page,back:location.hash||"#beranda"}};
@@ -173,7 +175,8 @@ function route(){
   // Hash format: #page or #page/param (e.g. #lacak/FB-2701-03 from a batch QR code)
   let raw=decodeURIComponent((location.hash||"#beranda").slice(1));
   if(ALIAS[raw.split("/")[0]]){history.replaceState(null,"","#"+ALIAS[raw.split("/")[0]]);raw=ALIAS[raw.split("/")[0]]}
-  const [hs,param]=raw.split("/"),pg=PAGES.includes(hs)?hs:"beranda";
+  let [hs,param]=raw.split("/");let pg=PAGES.includes(hs)?hs:"beranda";
+  if(pg==="bisnis"&&!isAdmin()){history.replaceState(null,"","#beranda");pg="beranda";param=""}
   document.querySelectorAll("[data-page]").forEach(s=>{s.hidden=s.dataset.page!==pg});
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===pg?"page":"false"));
   document.dispatchEvent(new CustomEvent("sirkule:page",{detail:{page:pg,param:param||""}}));
@@ -194,6 +197,8 @@ window.addEventListener("hashchange",()=>{
   if(document.startViewTransition&&!RM.matches&&lastPage&&(ALIAS[next]||next||"beranda").split("/")[0]!==lastPage)document.startViewTransition(route);else route();
 });
 $("copy").addEventListener("click",async()=>{const tsv="Waktu\tMitra\tKolam\tPakan kg\tNaik kg\tFCR\tRp per kg ikan\n"+entries.map(e=>[dt(e.t),e.mitra||"",e.kolam,e.pakan,e.tambah,fx(+e.fcr),Math.round(e.biaya)].join("\t")).join("\n");try{await navigator.clipboard.writeText(tsv);$("copy").textContent="Tersalin, tempel di spreadsheet"}catch(e){$("copy").textContent="Gagal menyalin"}setTimeout(()=>{$("copy").textContent="Salin ke spreadsheet"},2500)});
+const roleSel=$("roleSel");roleSel.value=isAdmin()?"admin":"user";
+roleSel.addEventListener("change",()=>{const r=roleSel.value==="admin"?"admin":"user";document.documentElement.dataset.role=r;try{localStorage.setItem("sirkule-role",r)}catch(e){}if(r!=="admin"&&location.hash.startsWith("#bisnis"))location.hash="#beranda"});
 show($("t1"));show($("t2"));route();all();
 // ---- Motion helpers: reveal lists once when they enter the view.
 if(document.documentElement.classList.contains("anim")&&"IntersectionObserver" in window){

@@ -14,7 +14,8 @@ function sa() {
     return j.client_email && j.private_key && j.project_id ? j : null;
   } catch { return null; }
 }
-const MODEL = () => process.env.GEMINI_MODEL || (sa() ? "gemini-2.5-flash" : "gemini-flash-latest");
+const MODELS = () => process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : sa() ? ["gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash"] : ["gemini-flash-latest"];
+let modelOk = "";
 const aktif = () => !!(sa() || process.env.GEMINI_API_KEY);
 
 let token = { v: "", exp: 0 };
@@ -39,29 +40,37 @@ async function accessToken(acc) {
 const MAX_IMAGE = 3000000; // base64 characters
 
 const konteks = () =>
-  "Kamu Kang Sule, asisten Sirkule untuk peternak lele. Jawab dalam bahasa Indonesia yang profesional namun ramah, menyapa dengan kata Anda, paling banyak 4 kalimat. " +
+  "Kamu Kang Sule, asisten Sirkule untuk peternak lele. Jawab dalam bahasa Indonesia sehari-hari yang sopan dan akrab (pakai aku dan kamu), tidak kaku, paling banyak 4 kalimat. " +
   `Fakta Sirkule: pelet pendamping dari dedak 50%, tepung maggot ${D.inputs.mag}%, bahan lain 20%; dipakai sekitar ${D.inputs.porsi}% dari pakan, ` +
   `sisanya pakan komersial; perkiraan harga Rp${D.inputs.hjual} per kg. Angka gizi hanya perkiraan. ` +
   "Jangan mengarang angka atau hasil uji. Kalau tidak tahu, bilang tidak tahu. Tolak dengan sopan pertanyaan di luar budidaya ikan dan Sirkule.";
 
 async function gemini(parts, json) {
   const acc = sa();
-  const url = acc
-    ? `https://aiplatform.googleapis.com/v1/projects/${acc.project_id}/locations/global/publishers/google/models/${MODEL()}:generateContent`
-    : `https://generativelanguage.googleapis.com/v1beta/models/${MODEL()}:generateContent`;
   const auth = acc ? { authorization: "Bearer " + (await accessToken(acc)) } : { "x-goog-api-key": process.env.GEMINI_API_KEY };
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json", ...auth },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts }],
-      generationConfig: json ? { responseMimeType: "application/json" } : {},
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!r.ok) { console.error("gemini", r.status, (await r.text()).slice(0, 200)); throw new Error("ai"); }
-  const out = await r.json();
-  return (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+  const list = modelOk ? [modelOk] : MODELS();
+  let last = "";
+  for (const m of list) {
+    const url = acc
+      ? `https://aiplatform.googleapis.com/v1/projects/${acc.project_id}/locations/global/publishers/google/models/${m}:generateContent`
+      : `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...auth },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts }],
+        generationConfig: json ? { responseMimeType: "application/json" } : {},
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (r.status === 404 && list.length > 1) { last = m; console.error("gemini model not found", m); continue; }
+    if (!r.ok) { console.error("gemini", r.status, m, (await r.text()).slice(0, 200)); throw new Error("ai"); }
+    modelOk = m;
+    const out = await r.json();
+    return (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+  }
+  console.error("gemini no model available", last);
+  throw new Error("ai");
 }
 
 const tanya = (q) => gemini([{ text: konteks() + "\n\nPertanyaan: " + String(q).slice(0, 400) }]);

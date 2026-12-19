@@ -548,3 +548,7 @@ tr.saya{background:var(--soft);font-weight:700}
 .sule-fab{display:flex;align-items:center;gap:8px;padding:6px 18px 6px 8px}.sule-fab img{width:36px;height:40px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
 .sulebox header img{width:36px;height:40px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
 .sule-pic{align-self:center;width:96px;height:auto;margin-bottom:2px}
+html:not([data-role="admin"]) [data-admin]{display:none!important}
+.rolesel{flex:none}.rolesel select{font:600 .85rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;max-width:130px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:700px){.rolesel select{font-size:.78rem;padding:6px 8px;max-width:116px}}

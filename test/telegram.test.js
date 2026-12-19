@@ -28,9 +28,9 @@ test("button flow ends with the website FCR formula", () => {
 test("commands, photo, voice, unknown text", () => {
   assert.match(onMessage({ text: "/start" }).text, /Halo/);
   assert.match(onMessage({ text: "/rapor@SirkuleBot" }).text, /\(contoh\)/);
-  assert.match(onMessage({ photo: [{}] }).text, /belum bisa membaca ukurannya/);
+  assert.match(onMessage({ photo: [{}] }).text, /belum bisa baca ukurannya/);
   assert.match(onMessage({ voice: {} }).text, /belum bisa/);
-  assert.match(onMessage({ text: "apa kabar" }).text, /belum memahami pesan itu/);
+  assert.match(onMessage({ text: "apa kabar" }).text, /belum paham/);
 });
 
 test("callback data fits Telegram's 64 byte limit", () => {
@@ -123,7 +123,7 @@ test("new user is asked about the pond, answers are kept in the pinned message",
   await press("set:2:4"); // old button: ignored
   await say("1.500");
   assert.deepStrictEqual(profile(), ["Asep", "Cibanteng", "2", "1.500"]);
-  assert.match(last().text, /data Anda sudah tersimpan/);
+  assert.match(last().text, /datamu sudah tersimpan/);
   await say("/start");
   assert.match(last().text, /Halo Asep!/);
 
@@ -209,14 +209,14 @@ test("website buttons reach the team chat, and never claim so when they don't", 
 
   delete process.env.TEAM_CHAT_ID;
   await run(press({ first_name: "Asep", username: "asep" }));
-  assert.match(last(), /belum dapat diteruskan/);
+  assert.match(last(), /belum bisa kuteruskan/);
   process.env.TEAM_CHAT_ID = "-100";
   await run(press({ first_name: "Asep" }));
   assert.match(last(), /username/);
   assert.ok(!calls.some((c) => c.chat_id === "-100"));
   await run(press({ first_name: "Asep", username: "asep" }));
   assert.match(calls.find((c) => c.chat_id === "-100").text, /@asep/);
-  assert.match(last(), /sudah diteruskan ke tim/);
+  assert.match(last(), /Sudah kuteruskan ke tim/);
   delete process.env.TEAM_CHAT_ID;
   delete process.env.TELEGRAM_BOT_TOKEN;
 });

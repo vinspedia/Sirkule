@@ -6,6 +6,7 @@
 <title>Sirkule | Pelet pendamping lele berbasis maggot BSF</title>
 <meta name="description" content="Sirkule mengembangkan ekosistem pakan lele berbasis maggot BSF dan bahan baku lokal di Bogor, dengan pencatatan kolam digital dan identitas batch pada setiap kemasan.">
 <meta name="theme-color" content="#1B3F94">
+<script>try{document.documentElement.dataset.role=localStorage.getItem("sirkule-role")==="admin"?"admin":"user"}catch(e){document.documentElement.dataset.role="user"}</script>
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +40,8 @@
 
 <header class="top"><div>
   <div class="brand" aria-label="Sirkule, ekosistem pakan lele sirkular"><span class="lg" id="logoSlot"><img src="assets/img/logo-mark.png" alt="" width="31" height="38"></span><span class="wm"><b>sirku<i>le</i></b><small>ekosistem pakan lele sirkular</small></span></div>
-  <nav class="nav" aria-label="Halaman"><button data-go="beranda"><svg class="ic"><use href="#i-home"/></svg>Beranda</button><button data-go="produk"><svg class="ic"><use href="#i-box"/></svg>Produk</button><button data-go="lacak"><svg class="ic"><use href="#i-qr"/></svg>Lacak</button><button data-go="bisnis"><svg class="ic"><use href="#i-chart"/></svg>Bisnis</button><button data-go="aplikasi"><svg class="ic"><use href="#i-calc"/></svg>Aplikasi</button></nav></div></header>
+  <nav class="nav" aria-label="Halaman"><button data-go="beranda"><svg class="ic"><use href="#i-home"/></svg>Beranda</button><button data-go="produk"><svg class="ic"><use href="#i-box"/></svg>Produk</button><button data-go="lacak"><svg class="ic"><use href="#i-qr"/></svg>Lacak</button><button data-go="bisnis" data-admin><svg class="ic"><use href="#i-chart"/></svg>Bisnis</button><button data-go="aplikasi"><svg class="ic"><use href="#i-calc"/></svg>Aplikasi</button></nav>
+  <label class="rolesel"><span class="sr">Peran</span><select id="roleSel" aria-label="Peran pengguna"><option value="user">General User</option><option value="admin">Admin</option></select></label></div></header>
 <div class="crumb" id="crumb" hidden><button type="button" id="crumbBack"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Kembali ke <span id="crumbLabel"></span></button></div>
 
 <div class="wrap">
@@ -126,7 +128,7 @@
     <div class="paths">
       <button class="path" data-tab="1"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-4"/></svg><span><b>Saya pembudidaya lele</b><span>Buka aplikasi untuk menghitung efisiensi pakan dan mencatat kolam.</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="path" data-go="lacak"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-6"/></svg><span><b>Saya ingin menelusuri produk</b><span>Lihat asal pelet melalui ID batch atau QR.</span></span><svg class="ic"><use href="#i-chev"/></svg></button>
-      <button class="path" data-go="bisnis"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-5"/></svg><span><b>Saya juri atau calon mitra</b><span>Pelajari model bisnis, tahap pembuktian, dan proyeksi keuangan.</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button class="path" data-go="bisnis" data-admin><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-5"/></svg><span><b>Saya juri atau calon mitra</b><span>Pelajari model bisnis, tahap pembuktian, dan proyeksi keuangan.</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
     </div>
   </div>
 
@@ -417,14 +419,14 @@
 
 <footer class="foot">
   <div><b>Sirkule</b><p>Pelet pendamping lele berbasis maggot BSF dan bahan baku lokal, dikembangkan tim mahasiswa Agribisnis IPB di Bogor.</p></div>
-  <nav aria-label="Tautan"><b>Jelajahi</b><a href="#produk">Produk</a><a href="#lacak">Lacak batch</a><a href="#aplikasi">Aplikasi kolam</a><a href="#bisnis">Model bisnis</a></nav>
+  <nav aria-label="Tautan"><b>Jelajahi</b><a href="#produk">Produk</a><a href="#lacak">Lacak batch</a><a href="#aplikasi">Aplikasi kolam</a><a href="#bisnis" data-admin>Model bisnis</a></nav>
   <div><b>Hubungi kami</b><a href="https://t.me/sirkulebot" target="_blank" rel="noopener">Mulai dengan Kang Sule</a><a href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Ajukan uji kolam gratis</a><a href="https://t.me/sirkulebot?start=mitra" target="_blank" rel="noopener">Kemitraan Sirkule</a></div>
 </footer>
 </div>
 
 <button type="button" class="sule-fab" id="suleFab" aria-expanded="false" aria-controls="sulePanel"><img src="assets/img/kang-sule-avatar.webp" alt="" width="36" height="40"> Tanya Kang Sule</button>
 <aside class="sulebox" id="sulePanel" aria-label="Asisten Kang Sule" hidden>
-  <header><img src="assets/img/kang-sule-avatar.webp" alt="" width="36" height="40"><b>Kang Sule</b><span data-ai hidden>AI Google Gemini</span><span>asisten digital budidaya</span><button type="button" id="suleClose" aria-label="Tutup">✕</button></header>
+  <header><img src="assets/img/kang-sule-avatar.webp" alt="" width="36" height="40"><b>Kang Sule</b><button type="button" id="suleClose" aria-label="Tutup">✕</button></header>
   <div id="suleLog" role="log" aria-live="polite"></div>
   <div class="chips"><button type="button" class="chip" data-sule="Berapa harganya?">Harga</button><button type="button" class="chip" data-sule="Bagaimana cara campurnya?">Cara campur</button><button type="button" class="chip" data-sule="Cuaca hari ini">Cuaca</button><button type="button" class="chip" data-sule="Cara ukur lele">Ukur lele</button></div>
   <form id="suleForm" class="send"><input type="text" id="suleInput" maxlength="400" placeholder="Tulis pertanyaan Anda" aria-label="Pertanyaan untuk Kang Sule"><button type="submit" class="btn">Kirim</button></form>

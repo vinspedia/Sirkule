@@ -240,7 +240,7 @@
       const pic = document.createElement('img');
       pic.src = 'assets/img/kang-sule.webp'; pic.alt = 'Kang Sule, maskot Sirkule'; pic.width = 120; pic.height = 160; pic.className = 'sule-pic';
       log.appendChild(pic);
-      bubbleSule('Halo, saya Kang Sule, asisten digital Sirkule. Silakan bertanya seputar budidaya lele, pelet Sirkule, cuaca, atau pokdakan.', 'bot');
+      bubbleSule('Halo! Aku Kang Sule 👋 Tanya apa saja soal kolam lele atau pelet Sirkule ya.', 'bot');
     }
     if (on) $('suleInput').focus();
   };
@@ -251,15 +251,15 @@
     $('suleInput').value = '';
     const siap = DA.jawab(q);
     if (/cuaca|hujan/i.test(q)) {
-      const k = DA.cariKecamatan(q) || area(), d = bubbleSule('Sebentar, saya cek cuacanya…', 'bot');
+      const k = DA.cariKecamatan(q) || area(), d = bubbleSule('Sebentar, aku cek cuacanya…', 'bot');
       try { d.textContent = DA.teksCuaca(k, await DA.cuaca(k)); }
       catch (e) { d.textContent = 'Cuaca belum bisa diambil sekarang.'; }
       log.scrollTop = log.scrollHeight;
       return;
     }
-    if (!aiAktif) return bubbleSule(siap || 'Maaf, pertanyaan itu belum bisa saya jawab. Silakan tanya soal harga, cara campur, cuaca, ukur lele, atau pokdakan, atau hubungi tim melalui Telegram @sirkulebot.', 'bot');
+    if (!aiAktif) return bubbleSule(siap || 'Hmm, yang itu aku belum bisa jawab. Coba tanya soal harga, cara campur, cuaca, ukur lele, atau pokdakan. Atau chat tim lewat Telegram @sirkulebot.', 'bot');
     const d = bubbleSule('Sebentar ya…', 'bot');
-    try { d.textContent = (await ai({ mode: 'chat', q })).jawab || siap || 'Maaf, saya belum tahu jawabannya.'; }
+    try { d.textContent = (await ai({ mode: 'chat', q })).jawab || siap || 'Maaf, aku belum tahu jawabannya.'; }
     catch (e) { d.textContent = siap || e.message; }
     log.scrollTop = log.scrollHeight;
   }

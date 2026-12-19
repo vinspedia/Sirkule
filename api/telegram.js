@@ -45,7 +45,7 @@ function parse(text) {
 
 // New users answer these once, in order.
 const FIELDS = [
-  { label: "Nama", ask: "Boleh saya tahu nama Anda? 😊" },
+  { label: "Nama", ask: "Boleh tahu namanya siapa? 😊" },
   { label: "Kecamatan", alias: "Kampung", ask: "Kolamnya di kecamatan mana nih? 🏡", choices: ["Parung", "Ciseeng", "Gunung Sindur", "Kemang", "Dramaga", "Ciampea"] },
   { label: "Jumlah kolam", ask: "Ada berapa kolam lelenya? 🐟", choices: ["1", "2", "3", "4"], max: 50 },
   { label: "Ikan per kolam", ask: "Satu kolam isinya kira-kira berapa ekor?", choices: ["500", "1.000", "2.000", "3.000"], max: 1000000 },
@@ -84,7 +84,7 @@ function question(values) {
   }
   rows.push([btn("Lewati dulu", "lewati")]);
   return {
-    text: `(${i + 1}/${FIELDS.length}) ${f.ask}` + (!f.choices ? "\nKetik jawaban Anda." : f.max ? "\nTekan tombol atau ketik angkanya." : "\nTekan tombol, atau ketik kalau tidak ada."),
+    text: `(${i + 1}/${FIELDS.length}) ${f.ask}` + (!f.choices ? "\nKetik jawabanmu ya." : f.max ? "\nTekan tombol atau ketik angkanya." : "\nTekan tombol, atau ketik kalau tidak ada."),
     reply_markup: keyboard(rows),
   };
 }
@@ -135,10 +135,10 @@ async function history(chat_id) {
   const r = await db(`feed_logs?select=created_at,pond,feed_kg,gain_kg&chat_id=eq.${Number(chat_id)}&order=created_at.desc&limit=5`);
   if (!r) return { text: "⚠️ Riwayat belum bisa dibuka. Penyimpanan belum aktif atau lagi gangguan.", reply_markup: BACK };
   const rows = await r.json();
-  if (!rows.length) return { text: "🧾 Belum ada catatan tersimpan. Silakan catat pakan terlebih dahulu.", reply_markup: BACK };
+  if (!rows.length) return { text: "🧾 Belum ada catatan tersimpan. Yuk catat pakan dulu.", reply_markup: BACK };
   const day = (t) => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
   return {
-    text: "🧾 5 catatan terakhir Anda:\n\n" + rows.map((x) =>
+    text: "🧾 5 catatan terakhirmu:\n\n" + rows.map((x) =>
       `${day(x.created_at)} · Kolam ${x.pond} · pakan ${num(Number(x.feed_kg))} kg` +
       (x.gain_kg ? ` · ikan naik ${num(Number(x.gain_kg))} kg` : "")).join("\n"),
     reply_markup: BACK,
@@ -198,8 +198,8 @@ const welcome = (profile) => {
   const name = profile && profile[0] !== EMPTY && profile[0] !== "-" ? " " + profile[0] : "";
   return `Halo${name}! 👋 Kang Sule di sini.\nHari ini mau ngapain?`;
 };
-const HELP = `Cara menggunakan Kang Sule:\n1. Tekan Catat pakan, pilih kolam, pilih jumlah.\n2. Atau ketik: kolam A 2 karung (1 karung = ${SACK_KG} kg)\n` +
-  "3. Ingin tahu efisiensi pakan? Ketik: kolam A pakan 120 kg ikan naik 100 kg\n4. Lihat catatan Anda: /riwayat. Lacak asal pakan: /lacak FB-2701-03\n\nCatatan tersimpan setelah muncul pesan \"Data berhasil dicatat\".";
+const HELP = `Gampang kok, begini caranya:\n1. Tekan Catat pakan, pilih kolam, pilih jumlah.\n2. Atau ketik: kolam A 2 karung (1 karung = ${SACK_KG} kg)\n` +
+  "3. Mau tahu pakanmu efisien atau boros? Ketik: kolam A pakan 120 kg ikan naik 100 kg\n4. Lihat catatanmu: /riwayat. Lacak asal pakan: /lacak FB-2701-03\n\nCatatanmu aman tersimpan kalau muncul pesan \"Data berhasil dicatat\".";
 // web_app opens the measuring page inside Telegram (private chats only).
 const UKUR = {
   text: "📏 Ukur lele\n1. Taruh lele di samping KTP atau penggaris.\n2. Foto lurus dari atas.\n3. Tekan tombol di bawah, buka fotonya, lalu tandai ujung kartu dan ujung lele.",
@@ -228,21 +228,21 @@ async function cuaca(id) {
     return { text: "⚠️ Cuaca belum bisa diambil. Coba lagi sebentar ya.", reply_markup };
   }
 }
-const PHOTO = "📷 Fotonya sudah masuk, tetapi saya belum bisa membaca ukurannya secara otomatis.\nBuka alat ukur, lalu tandai lele di foto itu.";
-const VOICE = "🎙️ Maaf, saya belum bisa memproses pesan suara. Silakan ketik pesan atau gunakan tombol 🙏";
+const PHOTO = "📷 Fotonya sudah masuk, tapi aku belum bisa baca ukurannya otomatis.\nBuka alat ukur, lalu tandai lele di foto itu.";
+const VOICE = "🎙️ Maaf ya, aku belum bisa dengar pesan suara. Ketik atau pakai tombol saja ya 🙏";
 
 // Requests from the website's buttons (t.me/sirkulebot?start=uji|mitra). They go to the team chat
 // named in TEAM_CHAT_ID (send /idku in that chat to get the number).
 const REQUESTS = { uji: "uji kolam gratis", mitra: "kerja sama" };
 
 const askTeam = (kind) => ({
-  text: `Mau ajukan ${REQUESTS[kind]}? 🙌\nSaya akan meneruskan nama Telegram dan data kolam Anda ke tim Sirkule.`,
+  text: `Mau ajukan ${REQUESTS[kind]}? 🙌\nAku teruskan nama Telegram dan data kolammu ke tim Sirkule ya.`,
   reply_markup: keyboard([[btn("📨 Kirim ke tim", "kirim:" + kind)], [btn("⬅️ Batal", "menu")]]),
 });
 
 async function sendRequest(token, kind, from = {}, profile) {
   if (!from.username) {
-    return { text: "Tim memerlukan username Telegram untuk membalas Anda. Buat dulu di Pengaturan Telegram, lalu tekan tombol web lagi.", reply_markup: BACK };
+    return { text: "Tim butuh username Telegram untuk membalasmu. Buat dulu di Pengaturan Telegram, lalu tekan tombol web lagi ya.", reply_markup: BACK };
   }
   const team = process.env.TEAM_CHAT_ID;
   const sent = team && await api(token, "sendMessage", {
@@ -250,8 +250,8 @@ async function sendRequest(token, kind, from = {}, profile) {
     text: `📥 Permintaan ${REQUESTS[kind]}\nDari: ${from.first_name || ""} (@${from.username})` + (profile ? "\n\n" + profileText(profile) : ""),
   });
   return sent && sent.ok
-    ? { text: "✅ Permintaan sudah diteruskan ke tim. Balasan akan dikirim melalui Telegram.", reply_markup: BACK }
-    : { text: "⚠️ Permintaan belum dapat diteruskan. Silakan coba lagi nanti.", reply_markup: BACK };
+    ? { text: "✅ Sudah kuteruskan ke tim. Balasannya lewat Telegram ya.", reply_markup: BACK }
+    : { text: "⚠️ Permintaanmu belum bisa kuteruskan. Coba lagi nanti ya.", reply_markup: BACK };
 }
 
 const confirm = (kolam, pakan, tambah) => ({
@@ -281,7 +281,7 @@ function onButton(data, profile, saved) {
   }
   if (cmd === "k") {
     return {
-      text: `Kolam ${kolam}: pakan yang diberikan berapa?\nJika jumlahnya berbeda, ketik angkanya, misalnya: kolam ${kolam} 15 kg`,
+      text: `Kolam ${kolam}: kasih pakan berapa?\nKalau jumlahnya lain, ketik angkanya, misalnya: kolam ${kolam} 15 kg`,
       reply_markup: keyboard([
         [btn("5 kg", `p:${kolam}:5`), btn("10 kg", `p:${kolam}:10`)],
         [btn("1 karung (25 kg)", `p:${kolam}:25`), btn("2 karung (50 kg)", `p:${kolam}:50`)],
@@ -291,17 +291,17 @@ function onButton(data, profile, saved) {
   }
   if (cmd === "p" && valid(pakan)) return confirm(kolam, pakan);
   if (cmd === "ya" && valid(pakan)) {
-    const status = saved ? "✅ Data berhasil dicatat." : "⚠️ Angka sudah terbaca, tetapi belum tersimpan.";
+    const status = saved ? "✅ Data berhasil dicatat." : "⚠️ Angkanya sudah kubaca, tapi belum tersimpan.";
     if (valid(tambah)) return { text: status + "\n\n" + fcrText(kolam, pakan, tambah), reply_markup: AFTER };
     return {
-      text: `${status}\nKolam ${kolam}, pakan ${num(pakan)} kg.\n\nIngin tahu efisiensi pakannya? Ketik total pakan dan tambahan berat ikan, misalnya:\nkolam ${kolam === "-" ? "A" : kolam} pakan 120 kg ikan naik 100 kg`,
+      text: `${status}\nKolam ${kolam}, pakan ${num(pakan)} kg.\n\nMau tahu pakannya efisien atau boros? Ketik total pakan dan tambahan berat ikan, misalnya:\nkolam ${kolam === "-" ? "A" : kolam} pakan 120 kg ikan naik 100 kg`,
       reply_markup: AFTER,
     };
   }
   return { text: welcome(profile), reply_markup: MENU };
 }
 
-const UNKNOWN = "Maaf, saya belum memahami pesan itu 😅 Silakan ketik, misalnya: kolam A 2 karung";
+const UNKNOWN = "Maaf, aku belum paham maksudnya 😅 Coba ketik, misalnya: kolam A 2 karung";
 
 // Returns the reply for an incoming message.
 function onMessage(msg, profile) {
@@ -337,7 +337,7 @@ async function loadProfile(token, chat_id) {
 
 async function startProfile(token, chat_id) {
   const values = newProfile();
-  await api(token, "sendMessage", { chat_id, text: "Halo! 👋 Saya Kang Sule, asisten digital budidaya Sirkule.\nUntuk memulai, ada 4 pertanyaan singkat tentang kolam Anda." });
+  await api(token, "sendMessage", { chat_id, text: "Halo! 👋 Aku Kang Sule, teman ngurus kolam lelemu.\nKenalan dulu yuk, cuma 4 pertanyaan singkat." });
   const sent = await api(token, "sendMessage", { chat_id, text: profileText(values) });
   if (sent.ok) await api(token, "pinChatMessage", { chat_id, message_id: sent.result.message_id, disable_notification: true });
   await api(token, "sendMessage", { chat_id, ...question(values) });
@@ -348,7 +348,7 @@ const saveProfile = (token, chat_id, p) =>
 
 const afterSave = (values) => nextField(values) >= 0
   ? question(values)
-  : { text: "Terima kasih, data Anda sudah tersimpan 🙌\nApa yang ingin dilakukan selanjutnya?", reply_markup: MENU };
+  : { text: "Makasih ya, datamu sudah tersimpan 🙌\nSekarang mau ngapain?", reply_markup: MENU };
 
 // Replies that need the internet: weather, reading a photo, free questions.
 async function reply(token, msg, profile) {
@@ -376,7 +376,7 @@ async function readPhoto(token, sizes) {
     const file = await api(token, "getFile", { file_id: pick.file_id });
     const r = await fetch(`https://api.telegram.org/file/bot${token}/${file.result.file_path}`, { signal: AbortSignal.timeout(8000) });
     const out = await AI.ukurFoto(Buffer.from(await r.arrayBuffer()).toString("base64"));
-    if (!out.cm) return { text: "Lele dan benda pembandingnya belum terlihat jelas. Foto lurus dari atas dengan KTP di samping lele.", reply_markup: UKUR.reply_markup };
+    if (!out.cm) return { text: "Lele dan pembandingnya belum kelihatan jelas. Foto lurus dari atas, KTP di samping lele ya.", reply_markup: UKUR.reply_markup };
     const gram = DA.beratLele(out.cm);
     return {
       text: `📏 Panjang kira-kira ${num(out.cm, 1)} cm, berat sekitar ${num(gram, 0)} gram (${DA.ukuranPasar(gram)}).\nDibaca AI Google Gemini dari foto, jadi masih perkiraan. Timbang untuk angka pasti.`,
