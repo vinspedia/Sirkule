@@ -1,5 +1,5 @@
 /* Tema cerita berlapis: menu, tombol, dan kepala halaman berlaku di semua halaman; adegan penuh di Beranda. */
-:root{--coral:#C9472B;--soil:#7A4A33;--soil-d:#5A3526;--deep:#102E5C;--fserif:"Fraunces",Georgia,serif}
+:root{--coral:#B53A20;--soil:#7A4A33;--soil-d:#5A3526;--deep:#102E5C;--fserif:"Fraunces",Georgia,serif}
 [data-page="beranda"]{--full:calc(50% - 50vw)}
 .fv-full,.fv-hero{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:max(16px,calc(50vw - 464px));padding-right:max(16px,calc(50vw - 464px));position:relative;overflow:hidden}
 .wrap h1,.wrap h2{font-family:var(--fserif);font-variation-settings:"opsz" 96;letter-spacing:-.015em}
@@ -166,7 +166,7 @@ body .wrap{padding-bottom:0}
 @keyframes march{to{stroke-dashoffset:-44}}
 @keyframes spin{to{rotate:360deg}}
 @keyframes drop{0%{opacity:0;transform:translateY(-14px)}20%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
-@keyframes toss{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}50%{transform:translate(22px,-16px)}100%{opacity:0;transform:translate(44px,44px)}}
+@keyframes toss{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}50%{transform:translate(50px,-24px)}85%{opacity:1}100%{opacity:0;transform:translate(104px,40px)}}
 @keyframes steam{50%{opacity:.2;transform:translateY(-6px)}}
 @keyframes swim{to{transform:translateX(36px)}}
 @keyframes bubble{from{transform:translateY(40px)}to{opacity:0;transform:translateY(-120px)}}
@@ -237,7 +237,7 @@ body:has(#crumb:not([hidden])) .top{margin-bottom:0;background:#0C3D6E}
 .fv-hero .fv-dapur{left:3%;bottom:25%;width:clamp(120px,18vw,260px)}
 .fv-hero .fv-bsf{left:24%;bottom:26%;width:clamp(105px,15vw,220px)}
 .fv-hero .fv-mesin{left:42%;bottom:23%;width:clamp(120px,19vw,280px)}
-.fv-hero .fv-farmer{right:28%;bottom:17%;width:clamp(56px,8.5vw,125px)}
+.fv-hero .fv-farmer{right:25%;bottom:17%;width:clamp(56px,8.5vw,125px)}
 .fv-hero .fv-pond{right:3%;bottom:16%;width:clamp(140px,25vw,360px)}
 .fv-hero .fv-cart{left:13%;bottom:2%;width:clamp(90px,11vw,170px)}
 .fv-hero .fv-bush{bottom:-60px}
@@ -273,3 +273,11 @@ body:has(#crumb:not([hidden])) .top{margin-bottom:0;background:#0C3D6E}
   .phead .fv-mesin{bottom:26px;width:108px}
   .phead .fv-pond{bottom:20px;width:136px}
 }
+
+/* Jalur cepat beranda: tiga tindakan utama, urutan dari yang paling sering dipakai. */
+.fv-copy .row{gap:10px;flex-wrap:wrap}
+.fv-copy #heroSule{background:rgba(255,255,255,.14) none;color:#fff;border:2px solid rgba(255,255,255,.75);box-shadow:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.fv-copy #heroSule:hover{background:rgba(255,255,255,.26) none}
+.fv-copy .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:700px){.fv-copy .row{flex-direction:column;align-items:stretch;max-width:340px;margin-left:auto;margin-right:auto}.fv-copy .row .btn{width:100%;justify-content:center;text-align:center}}
+.fv-farmer{z-index:4}

@@ -197,6 +197,7 @@ window.addEventListener("hashchange",()=>{
   if(document.startViewTransition&&!RM.matches&&lastPage&&(ALIAS[next]||next||"beranda").split("/")[0]!==lastPage)document.startViewTransition(route);else route();
 });
 $("copy").addEventListener("click",async()=>{const tsv="Waktu\tMitra\tKolam\tPakan kg\tNaik kg\tFCR\tRp per kg ikan\n"+entries.map(e=>[dt(e.t),e.mitra||"",e.kolam,e.pakan,e.tambah,fx(+e.fcr),Math.round(e.biaya)].join("\t")).join("\n");try{await navigator.clipboard.writeText(tsv);$("copy").textContent="Tersalin, tempel di spreadsheet"}catch(e){$("copy").textContent="Gagal menyalin"}setTimeout(()=>{$("copy").textContent="Salin ke spreadsheet"},2500)});
+$("heroSule").addEventListener("click",()=>$("suleFab").click());
 const roleSel=$("roleSel");roleSel.value=isAdmin()?"admin":"user";
 roleSel.addEventListener("change",()=>{const r=roleSel.value==="admin"?"admin":"user";document.documentElement.dataset.role=r;try{localStorage.setItem("sirkule-role",r)}catch(e){}if(r!=="admin"&&location.hash.startsWith("#bisnis"))location.hash="#beranda"});
 show($("t1"));show($("t2"));route();all();
