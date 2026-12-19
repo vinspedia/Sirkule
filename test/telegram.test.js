@@ -59,11 +59,29 @@ test("webhook rejects strangers, answers Telegram, sets itself up", async () => 
 
   const headers = { "x-telegram-bot-api-secret-token": secretFor("test-token") };
   await run({ method: "POST", headers, body: { callback_query: { id: "1", data: "catat", message: { chat: { id: 5 } } } } });
-  assert.deepStrictEqual(calls.map((c) => c[0]), ["answerCallbackQuery", "sendMessage"]);
+  assert.deepStrictEqual(calls.map((c) => c[0]), ["answerCallbackQuery", "editMessageText"]);
   assert.strictEqual(calls[1][1].chat_id, 5);
 
+  const press = async (data, reply = { ok: true }) => {
+    calls.length = 0;
+    global.fetch = async (url, opt) => {
+      const method = url.split("/").pop();
+      calls.push([method, JSON.parse(opt.body)]);
+      return { json: async () => (method === "editMessageText" ? reply : { ok: true }) };
+    };
+    await run({ method: "POST", headers, body: { callback_query: { id: "1", data, message: { message_id: 9, chat: { id: 5 } } } } });
+    return calls.map((c) => c[0]).slice(1);
+  };
+  assert.deepStrictEqual(await press("k:A"), ["editMessageText"]);
+  assert.strictEqual(calls[1][1].message_id, 9);
+  assert.deepStrictEqual(await press("baru:catat"), ["editMessageReplyMarkup", "sendMessage"]);
+  assert.strictEqual(calls[2][1].text, "Kolam yang mana?");
+  assert.deepStrictEqual(await press("menu", { ok: false, description: "message can't be edited" }), ["editMessageText", "sendMessage"]);
+  assert.deepStrictEqual(await press("menu", { ok: false, description: "Bad Request: message is not modified" }), ["editMessageText"]);
+
+  calls.length = 0;
   const setup = await run({ method: "GET", query: { setup: "1" } });
   assert.strictEqual(setup.body.webhook, true);
-  assert.strictEqual(calls[2][1].url, "https://sirkule.vercel.app/api/telegram");
+  assert.strictEqual(calls[0][1].url, "https://sirkule.vercel.app/api/telegram");
   delete process.env.TELEGRAM_BOT_TOKEN;
 });

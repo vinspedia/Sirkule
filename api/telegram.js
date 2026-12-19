@@ -62,8 +62,11 @@ const MENU = keyboard([
 ]);
 const POND = keyboard([
   [btn("Kolam A", "k:A"), btn("Kolam B", "k:B"), btn("Kolam C", "k:C")],
-  [btn("Menu", "menu")],
+  [btn("⬅️ Kembali", "menu")],
 ]);
+const BACK = keyboard([[btn("⬅️ Kembali", "menu")]]);
+// Under a recorded result: these open a new message so the result stays in the chat.
+const AFTER = keyboard([[btn("📝 Catat lagi", "baru:catat"), btn("Menu", "baru:menu")]]);
 
 const WELCOME = "Halo, ini bot prototipe Sirkule.\nCatat pakan cukup pakai tombol, atau ketik misalnya: kolam A 2 karung";
 const HELP = `Cara pakai:\n• Catat pakan lewat tombol.\n• Atau ketik: kolam A 2 karung (1 karung = ${SACK_KG} kg)\n` +
@@ -85,25 +88,25 @@ function onButton(data) {
   const [cmd, kolam, a, b] = String(data || "").split(":");
   const pakan = Number(a), tambah = Number(b);
   if (cmd === "catat") return { text: "Kolam yang mana?", reply_markup: POND };
-  if (cmd === "rapor") return { text: RAPOR, reply_markup: MENU };
-  if (cmd === "foto") return { text: PHOTO, reply_markup: MENU };
-  if (cmd === "bantuan") return { text: HELP, reply_markup: MENU };
+  if (cmd === "rapor") return { text: RAPOR, reply_markup: BACK };
+  if (cmd === "foto") return { text: PHOTO, reply_markup: BACK };
+  if (cmd === "bantuan") return { text: HELP, reply_markup: BACK };
   if (cmd === "k") {
     return {
       text: `Kolam ${kolam}: berapa pakannya?\nJumlah lain bisa diketik, misalnya: kolam ${kolam} 15 kg`,
       reply_markup: keyboard([
         [btn("5 kg", `p:${kolam}:5`), btn("10 kg", `p:${kolam}:10`)],
         [btn("1 karung (25 kg)", `p:${kolam}:25`), btn("2 karung (50 kg)", `p:${kolam}:50`)],
-        [btn("Menu", "menu")],
+        [btn("⬅️ Kembali", "catat")],
       ]),
     };
   }
   if (cmd === "p" && valid(pakan)) return confirm(kolam, pakan);
   if (cmd === "ya" && valid(pakan)) {
-    if (valid(tambah)) return { text: "✅ Tercatat (prototipe).\n\n" + fcrText(kolam, pakan, tambah), reply_markup: MENU };
+    if (valid(tambah)) return { text: "✅ Tercatat (prototipe).\n\n" + fcrText(kolam, pakan, tambah), reply_markup: AFTER };
     return {
       text: `✅ Tercatat (prototipe): kolam ${kolam}, pakan ${num(pakan)} kg.\n\nMau hitung FCR? Ketik total pakan dan kenaikan bobot pada periode yang sama:\nkolam ${kolam === "-" ? "A" : kolam} pakan 120 kg ikan naik 100 kg`,
-      reply_markup: MENU,
+      reply_markup: AFTER,
     };
   }
   return { text: WELCOME, reply_markup: MENU };
@@ -132,6 +135,21 @@ async function api(token, method, body) {
   return json;
 }
 
+// A button press rewrites its own message so menus don't pile up in the chat.
+async function onPress(token, cb) {
+  await api(token, "answerCallbackQuery", { callback_query_id: cb.id });
+  const chat_id = cb.message.chat.id, message_id = cb.message.message_id;
+  const data = String(cb.data || "");
+  if (data.startsWith("baru:")) {
+    await api(token, "editMessageReplyMarkup", { chat_id, message_id, reply_markup: keyboard([]) });
+    return api(token, "sendMessage", { chat_id, ...onButton(data.slice(5)) });
+  }
+  const reply = onButton(data);
+  const out = await api(token, "editMessageText", { chat_id, message_id, ...reply });
+  // Too old or deleted messages can't be edited; "not modified" is just a double tap.
+  if (!out.ok && !/not modified/i.test(out.description || "")) await api(token, "sendMessage", { chat_id, ...reply });
+}
+
 module.exports = async (req, res) => {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (req.method === "GET") {
@@ -153,8 +171,7 @@ module.exports = async (req, res) => {
     const update = req.body || {};
     const cb = update.callback_query;
     if (cb && cb.message) {
-      await api(token, "answerCallbackQuery", { callback_query_id: cb.id });
-      await api(token, "sendMessage", { chat_id: cb.message.chat.id, ...onButton(cb.data) });
+      await onPress(token, cb);
     } else if (update.message) {
       await api(token, "sendMessage", { chat_id: update.message.chat.id, ...onMessage(update.message) });
     }
