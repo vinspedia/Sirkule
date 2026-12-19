@@ -376,6 +376,20 @@ body{overflow-x:clip}
 @media (max-width:600px){.stats{gap:18px}.stats div{flex-basis:100%;display:grid;grid-template-columns:7.6rem 1fr;gap:12px;align-items:baseline}.stats b{font-size:1.55rem;white-space:nowrap}.stats span{margin:0}}
 @media (max-width:600px){.visi .bgf{width:72px;height:72px;opacity:.5}}
 [data-page="beranda"] .sec{margin-top:72px}
+/* Menu, lencana, footer */
+@media (min-width:701px){.nav button[data-go="aplikasi"]{margin-left:12px;background:var(--pond);color:var(--pond-ink)}.nav button[data-go="aplikasi"]:hover{background:var(--pond)}}
+.badges{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.badges li{display:flex;align-items:center;gap:8px;background:#fff;color:#1B3F94;border-radius:999px;padding:6px 14px 6px 8px;font-weight:700;font-size:.85rem;box-shadow:0 6px 16px -10px rgba(27,63,148,.6)}
+.badges .il{width:28px;height:28px;margin:0}
+@media (min-width:900px){.paths{grid-template-columns:repeat(3,1fr)}}
+footer.foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;margin-top:56px;padding:32px 0 0;border-top:1px solid var(--line);font-size:.92rem}
+.foot b{display:block;font:700 1.05rem var(--display);color:var(--pond);margin-bottom:8px}
+.foot p{margin:0;max-width:40ch}
+.foot a{display:block;color:var(--muted);text-decoration:none;padding:5px 0}
+.foot a:hover{color:var(--pond);text-decoration:underline}
+.foot .fine{grid-column:1/-1;max-width:none;font-size:.8rem;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:700px){footer.foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}}
+
 /* Kepala halaman */
 .phead{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin:-8px calc(50% - 50vw) 28px;padding:36px max(16px,calc(50vw - 464px));background:linear-gradient(180deg,#D9E7FA,#F4F8FE)}
 .phead>div{min-width:0}

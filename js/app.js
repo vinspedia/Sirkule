@@ -212,7 +212,7 @@ window.SIRKULE_QR_URL=location.href.split("#")[0]+"#lacak/"+D.batch.qrId;
 let v3d=null,v3dFailed=false;
 const HOT_ACTION={
   qr:()=>{setCrumb(lastPage==="produk"?"Produk":"Beranda",lastPage);location.hash="#lacak/"+D.batch.qrId},
-  mix:()=>{setCrumb(lastPage==="produk"?"Produk":"Profil",lastPage);const t=$("t1");show(t);location.hash="#aplikasi"},
+  mix:()=>{setCrumb(lastPage==="produk"?"Produk":"Beranda",lastPage);const t=$("t1");show(t);location.hash="#aplikasi"},
   pellet:()=>{if(lastPage==="produk")$("specStrip").scrollIntoView({behavior:"smooth",block:"center"});else{setCrumb("Beranda","beranda");location.hash="#produk"}}
 };
 function get3d(){

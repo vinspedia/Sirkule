@@ -38,7 +38,7 @@
 
 <header class="top"><div>
   <div class="brand" aria-label="Sirkule, pakan lele sirkular terlacak digital"><span class="lg" id="logoSlot"><img src="assets/img/logo-mark.png" alt="" width="31" height="38"></span><span class="wm"><b>sirku<i>le</i></b><small>pakan lele sirkular · terlacak digital</small></span></div>
-  <nav class="nav" aria-label="Halaman"><button data-go="beranda"><svg class="ic"><use href="#i-home"/></svg>Profil</button><button data-go="aplikasi"><svg class="ic"><use href="#i-calc"/></svg>Aplikasi</button><button data-go="lacak"><svg class="ic"><use href="#i-qr"/></svg>Lacak</button><button data-go="produk"><svg class="ic"><use href="#i-box"/></svg>Produk</button><button data-go="bisnis"><svg class="ic"><use href="#i-chart"/></svg>Bisnis</button></nav></div></header>
+  <nav class="nav" aria-label="Halaman"><button data-go="beranda"><svg class="ic"><use href="#i-home"/></svg>Beranda</button><button data-go="produk"><svg class="ic"><use href="#i-box"/></svg>Produk</button><button data-go="lacak"><svg class="ic"><use href="#i-qr"/></svg>Lacak</button><button data-go="bisnis"><svg class="ic"><use href="#i-chart"/></svg>Bisnis</button><button data-go="aplikasi"><svg class="ic"><use href="#i-calc"/></svg>Aplikasi</button></nav></div></header>
 <div class="crumb" id="crumb" hidden><button type="button" id="crumbBack"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Kembali ke <span id="crumbLabel"></span></button></div>
 
 <div class="wrap">
@@ -49,6 +49,7 @@
       <h1><span class="ln"><span>Sisa makanan</span></span> <span class="ln"><span>jadi pakan lele</span></span></h1>
       <p class="gh-lead">Sirkule membuat pelet campuran dari maggot dan dedak lokal. Sampah dapur berkurang, biaya pakan ditargetkan turun, dan asal pakannya bisa dilacak.</p>
       <div class="row"><button class="btn" data-tab="1">Hitung hemat kolam saya</button><a class="btn ghost" id="waHero" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a></div>
+      <ul class="badges"><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-2"/></svg>Protein maggot BSF</li><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-3"/></svg>Dedak padi lokal</li><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-6"/></svg>Batch bisa dilacak</li></ul>
     </div>
     <figure class="gh-fig">
       <img class="gh-img" src="assets/produk/set-kemasan.jpg" alt="Karung 25 kg, kemasan 1 kg, dan pelet lele Sirkule" width="1200" height="750">
@@ -111,6 +112,7 @@
   <div class="sec"><h2>Mau ke mana?</h2>
     <div class="paths">
       <button class="path" data-tab="1"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-4"/></svg><span><b>Saya pembudidaya lele</b><span>Buka aplikasi: hitung hemat pakan dan catat kolam.</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button class="path" data-go="lacak"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-6"/></svg><span><b>Saya mau cek karung</b><span>Lihat asal pelet dari ID batch atau QR.</span></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="path" data-go="bisnis"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-5"/></svg><span><b>Saya juri atau calon mitra</b><span>Model bisnis, bukti, dan proyeksi keuangan.</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
     </div>
   </div>
@@ -341,7 +343,12 @@
   </section>
 </section>
 
-<footer>Biaya dan hasil pakan adalah perkiraan. Angka pastinya diukur lewat uji kolam.</footer>
+<footer class="foot">
+  <div><b>Sirkule</b><p>Pelet pendamping lele dari sisa makanan, dikerjakan tim mahasiswa Agribisnis IPB di Bogor.</p></div>
+  <nav aria-label="Tautan"><b>Jelajahi</b><a href="#produk">Produk</a><a href="#lacak">Lacak batch</a><a href="#aplikasi">Aplikasi kolam</a><a href="#bisnis">Model bisnis</a></nav>
+  <div><b>Hubungi kami</b><a href="https://t.me/sirkulebot" target="_blank" rel="noopener">Chat Kang Sule</a><a href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a><a href="https://t.me/sirkulebot?start=mitra" target="_blank" rel="noopener">Ajak kerja sama</a></div>
+  <p class="fine">Biaya dan hasil pakan adalah perkiraan. Angka pastinya diukur lewat uji kolam.</p>
+</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <script src="js/data.js" defer></script>
