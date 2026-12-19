@@ -14,7 +14,7 @@ function sa() {
     return j.client_email && j.private_key && j.project_id ? j : null;
   } catch { return null; }
 }
-const MODELS = () => process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : sa() ? ["gemini-2.5-flash", "gemini-flash-latest", "gemini-3-flash"] : ["gemini-2.5-flash", "gemini-flash-latest"];
+const MODELS = () => process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : sa() ? ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"] : ["gemini-3.5-flash-lite", "gemini-flash-latest"];
 let modelOk = null;
 const LOKASI = ["global", "us-central1"];
 const aktif = () => !!(sa() || process.env.GEMINI_API_KEY);
