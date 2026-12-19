@@ -77,14 +77,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 let sampleFn=null,coll=null,pending=null;const entries=[];
 // The recap is shared through Telegram; the other contact buttons are plain links to Kang Sule.
 function updateRekap(){
-  const rows=entries.filter(e=>(e.mitra||"")===$("nama").value.trim()).slice(0,5).map(e=>"Kolam "+e.kolam+": pakan "+e.pakan+" kg, ikan naik "+e.tambah+" kg, "+fx(e.fcr)+" kg pakan per kg ikan");
+  const rows=entries.filter(e=>e.mitra===($("nama").value.trim()||"Tanpa nama")).slice(0,5).map(e=>"Kolam "+e.kolam+": pakan "+e.pakan+" kg, ikan naik "+e.tambah+" kg, "+fx(e.fcr)+" kg pakan per kg ikan");
   $("waRekap").href="https://t.me/share/url?url="+encodeURIComponent("https://sirkule.vercel.app")+"&text="+encodeURIComponent("Rekap catatan kolam – "+$("nama").value+"\n"+(rows.join("\n")||"(belum ada catatan)"));
 }
 function bubble(t,who){const d=document.createElement("div");d.className="b "+who;d.textContent=t;const tm=document.createElement("span");tm.className="tm";tm.innerHTML=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":")+(who==="me"?'<svg class="tk" viewBox="0 0 16 11" width="16" height="11"><path d="M1 6l3 3 6-8M6 9l1 .5 7-9" fill="none" stroke="#53BDEB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':"");d.appendChild(tm);$("chat").appendChild(d);$("chat").scrollTop=1e9;return d}
 const dt=t=>new Date(t).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 function renderLog(){
-  const me=$("nama").value.trim(),mine=entries.filter(e=>(e.mitra||"")===me),nm=e=>esc(e.mitra||"–")+(e.contoh?" (contoh)":"");
-  $("log").innerHTML=mine.slice(0,8).map(e=>"<tr><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='5'>Belum ada catatan untuk "+esc(me||"mitra ini")+".</td></tr>";
+  const me=($("nama").value.trim()||"Tanpa nama"),mine=entries.filter(e=>e.mitra===me),nm=e=>esc(e.mitra||"–")+(e.contoh?" (contoh)":"");
+  $("log").innerHTML=mine.slice(0,8).map(e=>"<tr><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='5'>Belum ada catatan.</td></tr>";
   $("ledger").innerHTML=entries.map(e=>"<tr><td>"+dt(e.t)+"</td><td>"+nm(e)+"</td><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='7'>Belum ada catatan. Kirim dari Aplikasi > Catat kolam, atau ketik di sana.</td></tr>";
   const by={};entries.forEach(e=>{const m=nm(e),v=by[m]||(by[m]={n:0,p:0,k:0});v.n++;v.p+=+e.pakan;v.k+=+e.tambah});
   $("sum").innerHTML=Object.entries(by).map(([m,v])=>{const f=v.p/v.k,sel=S.bk-f*S.ransum;return "<tr><td>"+m+"</td><td>"+v.n+"</td><td>"+fx(f)+"</td><td style='color:var(--"+(sel>=0?"good":"bad")+")'>"+(sel>=0?"Hemat ":"Rugi ")+rp(Math.abs(sel))+"</td></tr>"}).join("")||"<tr><td colspan='4'>Belum ada data.</td></tr>";
@@ -249,11 +249,7 @@ const PHOTOS=[
   ["karung-belakang","Cara pakai dan jaminan mutu","Sisi belakang karung berisi cara pakai dan komposisi"],
   ["pouch","Pouch 1 kg untuk sampel uji","Pouch 1 kg berdiri"],
   ["pelet-mangkuk","Butir pelet Ø 3 mm","Mangkuk berisi pelet dengan satu butir diperbesar"],
-  ["pelet-tumpukan","Pelet pendamping","Tumpukan pelet berwarna cokelat"],
-  ["pelet-melayang","Pelet dari dedak dan tepung maggot","Butir pelet melayang"],
-  ["pelet-percikan","Harus tetap utuh di air","Pelet jatuh ke air dan memercik"],
-  ["pelet-gelombang","Pelet di dalam air","Pelet terbawa gelombang air"],
-  ["pelet-gelombang-putih","Pelet di dalam air","Pelet terbawa gelombang air, latar putih"]
+  ["pelet-tumpukan","Pelet pendamping","Tumpukan pelet berwarna cokelat"]
 ];
 let pv=0;
 $("pvThumbs").innerHTML=PHOTOS.map((p,i)=>"<button type='button' class='pv-t' data-pv='"+i+"' aria-label='"+p[1]+"'><img src='assets/produk/"+p[0]+"-k.jpg' alt='' loading='lazy' width='240' height='150'></button>").join("");

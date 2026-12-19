@@ -1,4 +1,4 @@
-// Rapor Kolam, penyuluh verification and SPPG impact report (demo, stored in this browser only).
+// Rapor Kolam, penyuluh verification and SPPG impact report (stored in this browser only).
 (function () {
   const KEY = 'sirkule-demo-catatan';
   let daily = [];
@@ -10,7 +10,7 @@
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify({ entries: entries.filter((e) => !e.contoh), daily })); } catch (e) {}
   };
-  const mine = (list) => list.filter((e) => e.mitra === $('nama').value.trim());
+  const mine = (list) => list.filter((e) => e.mitra === ($('nama').value.trim() || 'Tanpa nama'));
   const sum = (list, key) => list.reduce((a, x) => a + (+x[key] || 0), 0);
 
   function render() {
@@ -24,7 +24,7 @@
       [checked ? 'Terverifikasi' : 'Dilaporkan', `status data · pakan harian ${fx(sum(days, 'pakan'), 0)} kg`]
     ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
 
-    const officer = window.sirkuleUser && window.sirkuleUser.role === 'Penyuluh';
+    const officer = $('penyuluh').checked;
     $('verif').innerHTML = logs.map((e) => {
       const status = e.verified ? "<span class='tst ok'>Terverifikasi</span>"
         : officer ? `<button type="button" class="chip" data-v="${e.t}">Verifikasi</button>`
@@ -46,7 +46,7 @@
 
   document.addEventListener('sirkule:harian', (e) => { daily.push(e.detail); save(); render(); });
   document.addEventListener('sirkule:catat', () => { save(); render(); });
-  document.addEventListener('sirkule:user', render);
+  $('penyuluh').addEventListener('change', render);
   $('verif').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-v]');
     if (!b) return;
