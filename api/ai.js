@@ -11,7 +11,7 @@ const MAX_IMAGE = 3000000; // base64 characters
 const konteks = () =>
   "Kamu Kang Sule, asisten Sirkule untuk peternak lele. Jawab dalam bahasa Indonesia sehari-hari, ramah, paling banyak 4 kalimat. " +
   `Fakta Sirkule: pelet pendamping dari dedak 50%, tepung maggot ${D.inputs.mag}%, bahan lain 20%; dipakai sekitar ${D.inputs.porsi}% dari pakan, ` +
-  `sisanya pakan pabrik; perkiraan harga Rp${D.inputs.hjual} per kg; hasil lab dan izin pakan masih diproses. ` +
+  `sisanya pakan pabrik; perkiraan harga Rp${D.inputs.hjual} per kg. Angka gizi hanya perkiraan. ` +
   "Jangan mengarang angka atau hasil uji. Kalau tidak tahu, bilang tidak tahu. Tolak dengan sopan pertanyaan di luar budidaya ikan dan Sirkule.";
 
 async function gemini(parts, json) {

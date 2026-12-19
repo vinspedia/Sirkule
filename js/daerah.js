@@ -124,7 +124,7 @@
     if (ada(/campur|takaran|dosis|cara pakai/)) return `Campurkan sekitar ${I.porsi}% pelet Sirkule dengan ${100 - I.porsi}% pakan pabrik. Coba sedikit dulu sambil lihat nafsu makan ikan.`;
     if (ada(/harga|berapa rupiah|mahal|murah/)) return `Perkiraan harga pelet Sirkule ${rp(I.hjual)} per kg, sedangkan pakan pabrik sekitar ${rp(I.pabrik)} per kg.`;
     if (ada(/hemat|untung|irit|fcr/)) return "Hitung di menu Hitung hemat: isi jumlah panen, pakan, dan harga pakanmu. FCR itu berapa kg pakan untuk jadi 1 kg ikan, makin kecil makin irit.";
-    if (ada(/bahan|maggot|dedak|protein|gizi|komposisi/)) return `Isinya dedak 50%, tepung maggot ${I.mag}%, dan bahan lain 20% (perekat, mineral, vitamin). Angka gizi masih perkiraan sampai hasil lab keluar.`;
+    if (ada(/bahan|maggot|dedak|protein|gizi|komposisi/)) return `Isinya dedak 50%, tepung maggot ${I.mag}%, dan bahan lain 20% (perekat, mineral, vitamin). Angka gizinya perkiraan dari hitungan bahan.`;
     if (ada(/uji|coba|daftar|mitra|beli|pesan/)) return "Bisa! Tekan Minta uji kolam gratis, atau chat bot Telegram @sirkulebot. Tim akan membalas di sana.";
     if (ada(/halo|hai|pagi|siang|sore|malam|assalam/)) return "Halo! Mau tanya apa soal kolam lele atau pelet Sirkule?";
     return null;
