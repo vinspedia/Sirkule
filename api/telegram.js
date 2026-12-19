@@ -1,6 +1,7 @@
 // Sirkule Telegram bot (prototype), runs as a Vercel function so no laptop is needed.
-// No database: feed steps travel inside the button data, and each user's pond data lives in a
-// message the bot pins in that user's own chat (read back with getChat).
+// Feed steps travel inside the button data, and each user's pond data lives in a message the bot
+// pins in that user's own chat (read back with getChat). Confirmed feed logs are saved in Supabase
+// when SUPABASE_URL and SUPABASE_SECRET_KEY are set (table: supabase/schema.sql).
 // Setup: set TELEGRAM_BOT_TOKEN in Vercel, redeploy, then open /api/telegram?setup=1 once.
 const crypto = require("crypto");
 
@@ -94,10 +95,78 @@ function fcrText(kolam, pakan, tambah) {
     "Ini masih perkiraan, belum hasil uji kolam.";
 }
 
+// Feed logs. Every function reports failure instead of throwing, so the bot never claims
+// "saved" unless the database confirmed it.
+const dbKey = () => process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const dbReady = () => !!(process.env.SUPABASE_URL && dbKey());
+
+async function db(query, options = {}) {
+  if (!dbReady()) return null;
+  const key = dbKey();
+  // Legacy service_role keys are JWTs and also go in Authorization; new sb_secret_ keys don't.
+  const auth = key.startsWith("eyJ") ? { authorization: "Bearer " + key } : {};
+  try {
+    const r = await fetch(process.env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/" + query, {
+      ...options,
+      headers: { apikey: key, "content-type": "application/json", ...auth, ...options.headers },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!r.ok) { console.error("supabase", r.status, (await r.text()).slice(0, 200)); return null; }
+    return r;
+  } catch (e) {
+    console.error("supabase", e.message);
+    return null;
+  }
+}
+
+const saveLog = async (row) => !!(await db("feed_logs?on_conflict=source_key", {
+  method: "POST",
+  headers: { prefer: "resolution=ignore-duplicates,return=minimal" },
+  body: JSON.stringify(row),
+}));
+
+async function history(chat_id) {
+  const r = await db(`feed_logs?select=created_at,pond,feed_kg,gain_kg&chat_id=eq.${Number(chat_id)}&order=created_at.desc&limit=5`);
+  if (!r) return { text: "⚠️ Riwayat belum bisa dibuka. Penyimpanan belum aktif atau lagi gangguan.", reply_markup: BACK };
+  const rows = await r.json();
+  if (!rows.length) return { text: "🧾 Belum ada catatan tersimpan. Yuk catat pakan dulu.", reply_markup: BACK };
+  const day = (t) => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
+  return {
+    text: "🧾 5 catatan terakhirmu:\n\n" + rows.map((x) =>
+      `${day(x.created_at)} · Kolam ${x.pond} · pakan ${num(Number(x.feed_kg))} kg` +
+      (x.gain_kg ? ` · ikan naik ${num(Number(x.gain_kg))} kg` : "")).join("\n"),
+    reply_markup: BACK,
+  };
+}
+
+// Same demo batch and formulas as the website's Lacak page (js/lacak.js). Fictional data.
+function trace(raw) {
+  const I = D.inputs, B = D.batch;
+  const dry = (B.waste * I.rend) / 100 / D.freshToDry;
+  const chain = [
+    ["WST-270104-01", "♻️ Limbah organik", `${num(B.waste)} kg sisa dapur SPPG, Dramaga, sudah dipilah`],
+    ["BSF-2701-A", "🪰 Maggot BSF", `${num(dry, 1)} kg maggot kering`],
+    ["FB-2701-03", "🏭 Produksi pelet", `${num(dry / (I.mag / 100), 1)} kg pelet (maggot ${I.mag}%). Uji lab belum keluar`],
+    ["DST-2701-07", "🚚 Distribusi", `${num(B.sentKg)} kg ke pokdakan mitra`],
+    ["FEED-PKA-A", "🐟 Dipakai di kolam", `${num(B.sentKg)} kg pelet Sirkule (${I.porsi}% pakan), Kolam A`],
+    ["HRV-PKA-A-2703", "🎣 Panen", `ikan tambah ${num(B.gainKg)} kg. Menunggu timbang ulang`],
+  ];
+  const id = String(raw || B.qrId).trim().toUpperCase();
+  if (!chain.some((c) => c[0] === id)) {
+    return { text: `Kode ${id.slice(0, 30)} belum ada. Coba: /lacak ${B.qrId}`, reply_markup: BACK };
+  }
+  return {
+    text: `🔎 Jejak ${id}\n⚠️ DATA DEMONSTRASI, bukan kejadian asli\n\n` +
+      chain.map(([code, stage, detail]) => `${code === id ? "👉 " : ""}${stage}\n${code}\n${detail}`).join("\n⬇️\n"),
+    reply_markup: keyboard([[{ text: "Lihat di web", url: `${SITE}/#lacak/${id}` }], [btn("⬅️ Kembali", "menu")]]),
+  };
+}
+
 const btn = (text, data) => ({ text, callback_data: data });
 const keyboard = (rows) => ({ inline_keyboard: rows });
 const MENU = keyboard([
   [btn("📝 Catat pakan", "catat")],
+  [btn("🧾 Riwayat", "riwayat"), btn("🔎 Lacak pakan", "lacak")],
   [btn("📊 Rapor tetangga", "rapor"), btn("📋 Data kolam", "data")],
   [btn("📷 Foto lele", "foto"), btn("❓ Bantuan", "bantuan")],
   [{ text: "Buka web Sirkule", url: SITE }],
@@ -122,7 +191,7 @@ const welcome = (profile) => {
   return `Halo${name}! 👋 Kang Sule di sini.\nHari ini mau ngapain?`;
 };
 const HELP = `Santai, gampang kok 😄\n1. Tekan Catat pakan, pilih kolam, pilih jumlah.\n2. Atau ketik: kolam A 2 karung (1 karung = ${SACK_KG} kg)\n` +
-  "3. Mau tahu irit atau boros? Ketik: kolam A pakan 120 kg ikan naik 100 kg\n\nAku masih versi coba, jadi catatan pakannya belum aku simpan ya.";
+  "3. Mau tahu irit atau boros? Ketik: kolam A pakan 120 kg ikan naik 100 kg\n4. Lihat catatanmu: /riwayat. Lacak asal pakan: /lacak FB-2701-03\n\nAku masih versi coba. Catatan aman tersimpan kalau aku bilang \"udah aku simpan\".";
 const RAPOR = "📊 Rapor tetangga (CONTOH, bukan data asli)\n\n" +
   "Untuk 1 kg ikan, rata-rata habis pakan:\nKampung A: 1,18 kg\nKampung B: 1,09 kg\nKampung C: 1,14 kg\n\n" +
   "Makin kecil, makin irit. Nama tidak ditampilkan.";
@@ -135,11 +204,12 @@ const confirm = (kolam, pakan, tambah) => ({
   reply_markup: keyboard([[btn("✅ Ya", `ya:${kolam}:${pakan}:${tambah || 0}`), btn("✏️ Ulangi", "catat")]]),
 });
 
-// Returns the reply for a button press.
-function onButton(data, profile) {
+// Returns the reply for a button press. `saved` is true only when the database confirmed the log.
+function onButton(data, profile, saved) {
   const [cmd, kolam, a, b] = String(data || "").split(":");
   const pakan = Number(a), tambah = Number(b);
   if (cmd === "catat") return { text: "Kolam yang mana nih? 🐟", reply_markup: pondKeyboard(profile) };
+  if (cmd === "lacak") return trace(kolam);
   if (cmd === "rapor") return { text: RAPOR, reply_markup: BACK };
   if (cmd === "foto") return { text: PHOTO, reply_markup: BACK };
   if (cmd === "bantuan") return { text: HELP, reply_markup: BACK };
@@ -161,9 +231,10 @@ function onButton(data, profile) {
   }
   if (cmd === "p" && valid(pakan)) return confirm(kolam, pakan);
   if (cmd === "ya" && valid(pakan)) {
-    if (valid(tambah)) return { text: "✅ Sip, udah aku catat!\n\n" + fcrText(kolam, pakan, tambah), reply_markup: AFTER };
+    const status = saved ? "✅ Sip, udah aku simpan!" : "⚠️ Angkanya udah aku baca, tapi belum tersimpan.";
+    if (valid(tambah)) return { text: status + "\n\n" + fcrText(kolam, pakan, tambah), reply_markup: AFTER };
     return {
-      text: `✅ Sip: kolam ${kolam}, pakan ${num(pakan)} kg.\n\nMau tahu pakannya irit atau boros? Ketik total pakan dan tambahan berat ikan, misalnya:\nkolam ${kolam === "-" ? "A" : kolam} pakan 120 kg ikan naik 100 kg`,
+      text: `${status}\nKolam ${kolam}, pakan ${num(pakan)} kg.\n\nMau tahu pakannya irit atau boros? Ketik total pakan dan tambahan berat ikan, misalnya:\nkolam ${kolam === "-" ? "A" : kolam} pakan 120 kg ikan naik 100 kg`,
       reply_markup: AFTER,
     };
   }
@@ -176,6 +247,7 @@ function onMessage(msg, profile) {
   if (msg.voice || msg.audio) return { text: VOICE, reply_markup: MENU };
   const text = (msg.text || "").trim();
   const command = text.startsWith("/") ? text.slice(1).split(/[\s@]/)[0].toLowerCase() : "";
+  if (command === "lacak") return trace(text.split(/\s+/)[1]);
   if (command) return onButton(command === "start" ? "menu" : command, profile);
   const p = parse(text);
   if (p) return confirm(p.kolam, p.pakan, p.tambah);
@@ -221,7 +293,10 @@ async function onText(token, msg) {
   const p = await loadProfile(token, chat_id);
   if (p.ok && !p.values) return startProfile(token, chat_id);
   const i = p.values ? nextField(p.values) : -1;
-  if (i < 0) return api(token, "sendMessage", { chat_id, ...onMessage(msg, p.values) });
+  if (i < 0) {
+    const reply = /^\/riwayat\b/i.test(msg.text || "") ? await history(chat_id) : onMessage(msg, p.values);
+    return api(token, "sendMessage", { chat_id, ...reply });
+  }
   const answer = (msg.text || "").startsWith("/") ? null : clean(i, msg.text);
   if (answer === null) return api(token, "sendMessage", { chat_id, ...question(p.values) });
   p.values[i] = answer;
@@ -261,14 +336,28 @@ async function onPress(token, cb) {
     await saveProfile(token, chat_id, p);
     return show(afterSave(p.values));
   }
-  return show(onButton(data, p.values));
+  if (cmd === "riwayat") return show(await history(chat_id));
+  let saved = false;
+  if (cmd === "ya") {
+    const [, pond, feed, gain] = data.split(":");
+    if (valid(Number(feed))) {
+      saved = await saveLog({
+        chat_id, pond, feed_kg: Number(feed), gain_kg: valid(Number(gain)) ? Number(gain) : null,
+        source_key: `${chat_id}:${message_id}`,
+      });
+    }
+  }
+  return show(onButton(data, p.values, saved));
 }
 
 module.exports = async (req, res) => {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (req.method === "GET") {
     if (!token) return res.status(200).json({ configured: false });
-    if (!(req.query && req.query.setup)) return res.status(200).json({ configured: true });
+    if (!(req.query && req.query.setup)) {
+      const database = dbReady() ? { database: !!(await db("feed_logs?select=id&limit=1")) } : {};
+      return res.status(200).json({ configured: true, ...database });
+    }
     // The URL is fixed, so calling this again can only point the bot back to this site.
     const out = await api(token, "setWebhook", {
       url: SITE + "/api/telegram",
@@ -295,4 +384,4 @@ module.exports = async (req, res) => {
   return res.status(200).end();
 };
 
-Object.assign(module.exports, { parse, onButton, onMessage, readProfile, secretFor });
+Object.assign(module.exports, { parse, onButton, onMessage, readProfile, secretFor, trace });

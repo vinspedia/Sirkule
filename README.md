@@ -21,7 +21,7 @@ Buka `index.html` di browser, atau sajikan folder ini lewat hosting statis (Verc
 - Library eksternal: Google Fonts, qrcodejs 1.0.0 dan three.js r128 dari cdnjs.
 
 ## Bot Telegram (prototipe)
-`api/telegram.js` berjalan sebagai fungsi Vercel (tanpa database; catatan tidak disimpan). Pasang:
+`api/telegram.js` berjalan sebagai fungsi Vercel (catatan pakan disimpan di Supabase bila `SUPABASE_URL` dan `SUPABASE_SECRET_KEY` diisi; tabel: `supabase/schema.sql`). Pasang:
 1. Buat bot di `@BotFather`, simpan tokennya di Vercel → Settings → Environment Variables sebagai `TELEGRAM_BOT_TOKEN`.
 2. Redeploy, lalu buka `https://sirkule.vercel.app/api/telegram?setup=1` sekali.
 

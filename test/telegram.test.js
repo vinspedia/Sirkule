@@ -18,7 +18,8 @@ test("button flow ends with the website FCR formula", () => {
   assert.ok(data(onButton("catat")).includes("k:A"));
   assert.ok(data(onButton("k:A")).includes("p:A:50"));
   assert.ok(data(onButton("p:A:50")).includes("ya:A:50:0"));
-  assert.match(onButton("ya:A:50:0").text, /Sip/);
+  assert.match(onButton("ya:A:50:0").text, /belum tersimpan/);
+  assert.match(onButton("ya:A:50:0", null, true).text, /udah aku simpan/);
   const full = onButton("ya:B:120:100").text;
   assert.match(full, /FCR 1,2\)/);
   assert.match(full, /Rp13\.950 per kg ikan, lebih mahal Rp750 /); // 1.2 x 11625 vs 1.1 x 12000
@@ -137,4 +138,50 @@ test("new user is asked about the pond, answers are kept in the pinned message",
   await say("kolam A 2 karung");
   assert.match(last().text, /Udah bener/);
   delete process.env.TELEGRAM_BOT_TOKEN;
+});
+
+test("trace shows the website's demo chain, labelled as demo", () => {
+  const t = handler.trace().text;
+  assert.match(t, /DATA DEMONSTRASI/);
+  assert.match(t, /50 kg maggot kering/);
+  assert.match(t, /166,7 kg pelet/);
+  assert.match(onMessage({ text: "/lacak hrv-pka-a-2703" }).text, /👉 🎣 Panen/);
+  assert.match(onMessage({ text: "/lacak XYZ" }).text, /belum ada/);
+});
+
+test("says saved only when Supabase accepts the row", async () => {
+  process.env.TELEGRAM_BOT_TOKEN = "test-token";
+  process.env.SUPABASE_URL = "https://db.example/";
+  process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
+  let dbOk = true, rows = [], reply = "";
+  global.fetch = async (url, opt = {}) => {
+    if (url.startsWith("https://db.example/rest/v1/")) {
+      assert.strictEqual(opt.headers.apikey, "sb_secret_test");
+      assert.strictEqual(opt.headers.authorization, undefined);
+      if (opt.method === "POST") rows.push(JSON.parse(opt.body));
+      return { ok: dbOk, status: 500, text: async () => "boom", json: async () => [{ created_at: "2026-12-19T03:00:00Z", pond: "A", feed_kg: "50", gain_kg: null }] };
+    }
+    const body = JSON.parse(opt.body);
+    if (body.text) reply = body.text;
+    return { json: async () => ({ ok: true, result: {} }) };
+  };
+  const headers = { "x-telegram-bot-api-secret-token": secretFor("test-token") };
+  const res = { status() { return this; }, end() { return this; }, json(b) { this.body = b; return this; } };
+  const press = (data) => handler({ method: "POST", headers, query: {}, body: { callback_query: { id: "1", data, message: { message_id: 7, chat: { id: 5 } } } } }, res);
+
+  await press("ya:A:50:0");
+  assert.match(reply, /udah aku simpan/);
+  assert.deepStrictEqual(rows[0], { chat_id: 5, pond: "A", feed_kg: 50, gain_kg: null, source_key: "5:7" });
+  await press("riwayat");
+  assert.match(reply, /19 Des · Kolam A · pakan 50 kg/);
+  dbOk = false;
+  await press("ya:A:50:0");
+  assert.match(reply, /belum tersimpan/);
+  await press("riwayat");
+  assert.match(reply, /belum bisa dibuka/);
+  await handler({ method: "GET", headers: {}, query: {} }, res);
+  assert.deepStrictEqual(res.body, { configured: true, database: false });
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SECRET_KEY;
 });
