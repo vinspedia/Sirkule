@@ -1,6 +1,6 @@
 // Sirkule Telegram bot (prototype), runs as a Vercel function so no laptop is needed.
-// Stateless on purpose: everything needed for the next step travels inside the button data,
-// so nothing is stored and no database is required.
+// No database: feed steps travel inside the button data, and each user's pond data lives in a
+// message the bot pins in that user's own chat (read back with getChat).
 // Setup: set TELEGRAM_BOT_TOKEN in Vercel, redeploy, then open /api/telegram?setup=1 once.
 const crypto = require("crypto");
 
@@ -40,60 +40,118 @@ function parse(text) {
   return { kolam, pakan, tambah: valid(tambah) ? tambah : null };
 }
 
+// New users answer these once, in order.
+const FIELDS = [
+  { label: "Nama", ask: "Enaknya aku panggil kamu siapa? 😊" },
+  { label: "Kampung", ask: "Kolamnya di kampung mana nih? 🏡" },
+  { label: "Jumlah kolam", ask: "Ada berapa kolam lelenya? 🐟", choices: ["1", "2", "3", "4"], max: 50 },
+  { label: "Ikan per kolam", ask: "Satu kolam isinya kira-kira berapa ekor?", choices: ["500", "1.000", "2.000", "3.000"], max: 1000000 },
+];
+const HEADER = "📋 Data kolam kamu";
+const EMPTY = "…";
+const newProfile = () => FIELDS.map(() => EMPTY);
+const profileText = (v) => HEADER + "\n" + FIELDS.map((f, i) => `${f.label}: ${v[i]}`).join("\n");
+const nextField = (v) => v.indexOf(EMPTY);
+
+function readProfile(text) {
+  if (!String(text || "").startsWith(HEADER)) return null;
+  const lines = text.split("\n");
+  return FIELDS.map((f) => {
+    const line = lines.find((l) => l.startsWith(f.label + ": "));
+    return line ? line.slice(f.label.length + 2) : EMPTY;
+  });
+}
+
+// Returns the cleaned answer, or null when it can't be used.
+function clean(i, raw) {
+  const text = String(raw || "").replace(/\s+/g, " ").trim().slice(0, 30);
+  if (!text || text === EMPTY) return null;
+  if (!FIELDS[i].max) return text;
+  const m = text.match(new RegExp(NUM));
+  const n = m ? toNumber(m[1]) : NaN;
+  return Number.isInteger(n) && n > 0 && n <= FIELDS[i].max ? n.toLocaleString("id-ID") : null;
+}
+
+function question(values) {
+  const i = nextField(values), f = FIELDS[i];
+  const rows = f.choices ? [f.choices.map((c) => btn(c, `set:${i}:${c}`))] : [];
+  rows.push([btn("Lewati dulu", "lewati")]);
+  return {
+    text: `(${i + 1}/${FIELDS.length}) ${f.ask}` + (f.choices ? "\nTekan tombol atau ketik angkanya." : "\nKetik jawabanmu."),
+    reply_markup: keyboard(rows),
+  };
+}
+
 function fcrText(kolam, pakan, tambah) {
   const porsi = D.inputs.porsi / 100;
   const ransum = (1 - porsi) * D.inputs.pabrik + porsi * D.inputs.pend;
   const fcr = pakan / tambah;
   const biaya = fcr * ransum;
   const selisih = (D.inputs.pakan / D.inputs.panen) * D.inputs.pabrik - biaya;
-  return `Kolam ${kolam}: pakan ${num(pakan)} kg, ikan naik ${num(tambah)} kg.\n` +
-    `FCR ${num(fcr)} (kg pakan untuk 1 kg ikan).\n` +
-    `Biaya pakan ${rp(biaya)} per kg ikan, ${selisih >= 0 ? "hemat" : "rugi"} ${rp(Math.abs(selisih))} dibanding pakan pabrik saja.\n\n` +
-    `Hitungan memakai asumsi proposal (${D.inputs.porsi}% pelet pendamping), bukan hasil lapangan.`;
+  return `Kolam ${kolam}: pakan ${num(pakan)} kg, ikan tambah berat ${num(tambah)} kg.\n\n` +
+    `🐟 Untuk 1 kg ikan, habis ${num(fcr)} kg pakan (FCR ${num(fcr)}).\n` +
+    `💰 Ongkos pakannya ${rp(biaya)} per kg ikan, ${selisih >= 0 ? "lebih hemat" : "lebih mahal"} ${rp(Math.abs(selisih))} dari pakan pabrik saja.\n\n` +
+    "Ini masih perkiraan, belum hasil uji kolam.";
 }
 
 const btn = (text, data) => ({ text, callback_data: data });
 const keyboard = (rows) => ({ inline_keyboard: rows });
 const MENU = keyboard([
   [btn("📝 Catat pakan", "catat")],
-  [btn("📊 Rapor Tetangga", "rapor")],
-  [btn("📷 Foto lele", "foto"), btn("❓ Cara pakai", "bantuan")],
+  [btn("📊 Rapor tetangga", "rapor"), btn("📋 Data kolam", "data")],
+  [btn("📷 Foto lele", "foto"), btn("❓ Bantuan", "bantuan")],
   [{ text: "Buka web Sirkule", url: SITE }],
-]);
-const POND = keyboard([
-  [btn("Kolam A", "k:A"), btn("Kolam B", "k:B"), btn("Kolam C", "k:C")],
-  [btn("⬅️ Kembali", "menu")],
 ]);
 const BACK = keyboard([[btn("⬅️ Kembali", "menu")]]);
 // Under a recorded result: these open a new message so the result stays in the chat.
 const AFTER = keyboard([[btn("📝 Catat lagi", "baru:catat"), btn("Menu", "baru:menu")]]);
 
-const WELCOME = "Halo, ini bot prototipe Sirkule.\nCatat pakan cukup pakai tombol, atau ketik misalnya: kolam A 2 karung";
-const HELP = `Cara pakai:\n• Catat pakan lewat tombol.\n• Atau ketik: kolam A 2 karung (1 karung = ${SACK_KG} kg)\n` +
-  "• Hitung FCR: kolam A pakan 120 kg ikan naik 100 kg\n\nPrototipe: catatan belum disimpan permanen.";
-const RAPOR = "📊 Rapor Tetangga minggu ini (DATA CONTOH, bukan hasil lapangan)\n\n" +
-  "Kampung A: FCR rata-rata 1,18\nKampung B: FCR rata-rata 1,09\nKampung C: FCR rata-rata 1,14\n\n" +
-  "Tanpa nama pembudidaya. Makin kecil FCR, makin irit pakan.";
-const PHOTO = "📷 Ukur bobot dari foto masih fase pilot: belum dibangun dan belum dikalibrasi.\n" +
-  "Untuk sekarang timbang manual, lalu ketik: kolam A pakan 120 kg ikan naik 100 kg";
-const VOICE = "🎙️ Pesan suara masih fase pilot. Untuk sekarang ketik atau pakai tombol Catat pakan.";
+// One button per pond the user said they have (up to 6 fit nicely).
+function pondKeyboard(profile) {
+  const count = profile ? toNumber(profile[2]) : NaN;
+  const ponds = "ABCDEF".slice(0, count > 0 ? Math.min(count, 6) : 3).split("");
+  const rows = [];
+  for (let i = 0; i < ponds.length; i += 3) rows.push(ponds.slice(i, i + 3).map((k) => btn("Kolam " + k, "k:" + k)));
+  rows.push([btn("⬅️ Kembali", "menu")]);
+  return keyboard(rows);
+}
+
+// Greets by name once we know it.
+const welcome = (profile) => {
+  const name = profile && profile[0] !== EMPTY && profile[0] !== "-" ? " " + profile[0] : "";
+  return `Halo${name}! 👋 Kang Sule di sini.\nHari ini mau ngapain?`;
+};
+const HELP = `Santai, gampang kok 😄\n1. Tekan Catat pakan, pilih kolam, pilih jumlah.\n2. Atau ketik: kolam A 2 karung (1 karung = ${SACK_KG} kg)\n` +
+  "3. Mau tahu irit atau boros? Ketik: kolam A pakan 120 kg ikan naik 100 kg\n\nAku masih versi coba, jadi catatan pakannya belum aku simpan ya.";
+const RAPOR = "📊 Rapor tetangga (CONTOH, bukan data asli)\n\n" +
+  "Untuk 1 kg ikan, rata-rata habis pakan:\nKampung A: 1,18 kg\nKampung B: 1,09 kg\nKampung C: 1,14 kg\n\n" +
+  "Makin kecil, makin irit. Nama tidak ditampilkan.";
+const PHOTO = "📷 Wah, nimbang lele dari foto aku belum bisa, masih disiapin.\n" +
+  "Sementara timbang manual dulu, lalu ketik: kolam A pakan 120 kg ikan naik 100 kg";
+const VOICE = "🎙️ Maaf ya, aku belum bisa dengar pesan suara. Ketik aja atau pakai tombol 🙏";
 
 const confirm = (kolam, pakan, tambah) => ({
-  text: `Kolam ${kolam}: pakan ${num(pakan)} kg` + (tambah ? `, ikan naik ${num(tambah)} kg` : "") + ".\nSudah benar?",
+  text: `Kolam ${kolam}: pakan ${num(pakan)} kg` + (tambah ? `, ikan tambah berat ${num(tambah)} kg` : "") + ".\nUdah bener?",
   reply_markup: keyboard([[btn("✅ Ya", `ya:${kolam}:${pakan}:${tambah || 0}`), btn("✏️ Ulangi", "catat")]]),
 });
 
 // Returns the reply for a button press.
-function onButton(data) {
+function onButton(data, profile) {
   const [cmd, kolam, a, b] = String(data || "").split(":");
   const pakan = Number(a), tambah = Number(b);
-  if (cmd === "catat") return { text: "Kolam yang mana?", reply_markup: POND };
+  if (cmd === "catat") return { text: "Kolam yang mana nih? 🐟", reply_markup: pondKeyboard(profile) };
   if (cmd === "rapor") return { text: RAPOR, reply_markup: BACK };
   if (cmd === "foto") return { text: PHOTO, reply_markup: BACK };
   if (cmd === "bantuan") return { text: HELP, reply_markup: BACK };
+  if (cmd === "data") {
+    return {
+      text: profile ? profileText(profile) : "Data kolam belum diisi.",
+      reply_markup: keyboard([[btn("✏️ Isi ulang", "ulang"), btn("⬅️ Kembali", "menu")]]),
+    };
+  }
   if (cmd === "k") {
     return {
-      text: `Kolam ${kolam}: berapa pakannya?\nJumlah lain bisa diketik, misalnya: kolam ${kolam} 15 kg`,
+      text: `Kolam ${kolam}: ngasih pakan berapa?\nKalau angkanya lain, ketik aja, misalnya: kolam ${kolam} 15 kg`,
       reply_markup: keyboard([
         [btn("5 kg", `p:${kolam}:5`), btn("10 kg", `p:${kolam}:10`)],
         [btn("1 karung (25 kg)", `p:${kolam}:25`), btn("2 karung (50 kg)", `p:${kolam}:50`)],
@@ -103,25 +161,25 @@ function onButton(data) {
   }
   if (cmd === "p" && valid(pakan)) return confirm(kolam, pakan);
   if (cmd === "ya" && valid(pakan)) {
-    if (valid(tambah)) return { text: "✅ Tercatat (prototipe).\n\n" + fcrText(kolam, pakan, tambah), reply_markup: AFTER };
+    if (valid(tambah)) return { text: "✅ Sip, udah aku catat!\n\n" + fcrText(kolam, pakan, tambah), reply_markup: AFTER };
     return {
-      text: `✅ Tercatat (prototipe): kolam ${kolam}, pakan ${num(pakan)} kg.\n\nMau hitung FCR? Ketik total pakan dan kenaikan bobot pada periode yang sama:\nkolam ${kolam === "-" ? "A" : kolam} pakan 120 kg ikan naik 100 kg`,
+      text: `✅ Sip: kolam ${kolam}, pakan ${num(pakan)} kg.\n\nMau tahu pakannya irit atau boros? Ketik total pakan dan tambahan berat ikan, misalnya:\nkolam ${kolam === "-" ? "A" : kolam} pakan 120 kg ikan naik 100 kg`,
       reply_markup: AFTER,
     };
   }
-  return { text: WELCOME, reply_markup: MENU };
+  return { text: welcome(profile), reply_markup: MENU };
 }
 
 // Returns the reply for an incoming message.
-function onMessage(msg) {
+function onMessage(msg, profile) {
   if (msg.photo) return { text: PHOTO, reply_markup: MENU };
   if (msg.voice || msg.audio) return { text: VOICE, reply_markup: MENU };
   const text = (msg.text || "").trim();
   const command = text.startsWith("/") ? text.slice(1).split(/[\s@]/)[0].toLowerCase() : "";
-  if (command) return onButton(command === "start" ? "menu" : command);
+  if (command) return onButton(command === "start" ? "menu" : command, profile);
   const p = parse(text);
   if (p) return confirm(p.kolam, p.pakan, p.tambah);
-  return { text: "Belum terbaca. Contoh: kolam A 2 karung", reply_markup: MENU };
+  return { text: "Hehe, aku belum paham 😅 Coba ketik: kolam A 2 karung", reply_markup: MENU };
 }
 
 async function api(token, method, body) {
@@ -135,19 +193,75 @@ async function api(token, method, body) {
   return json;
 }
 
+// ok is false only when Telegram can't be asked; then nobody is pushed into the questions.
+async function loadProfile(token, chat_id) {
+  const out = await api(token, "getChat", { chat_id });
+  const pin = out.ok && out.result && out.result.pinned_message;
+  return { ok: !!out.ok, values: pin ? readProfile(pin.text) : null, message_id: pin && pin.message_id };
+}
+
+async function startProfile(token, chat_id) {
+  const values = newProfile();
+  await api(token, "sendMessage", { chat_id, text: "Halo! 👋 Aku Kang Sule, teman ngurus kolam lelemu.\nKenalan dulu yuk, cuma 4 pertanyaan kok." });
+  const sent = await api(token, "sendMessage", { chat_id, text: profileText(values) });
+  if (sent.ok) await api(token, "pinChatMessage", { chat_id, message_id: sent.result.message_id, disable_notification: true });
+  await api(token, "sendMessage", { chat_id, ...question(values) });
+}
+
+const saveProfile = (token, chat_id, p) =>
+  api(token, "editMessageText", { chat_id, message_id: p.message_id, text: profileText(p.values) });
+
+const afterSave = (values) => nextField(values) >= 0
+  ? question(values)
+  : { text: "Makasih ya, datamu udah kesimpan 🙌\nSekarang mau ngapain?", reply_markup: MENU };
+
+async function onText(token, msg) {
+  if (msg.pinned_message) return; // Telegram's own "pinned a message" notice
+  const chat_id = msg.chat.id;
+  const p = await loadProfile(token, chat_id);
+  if (p.ok && !p.values) return startProfile(token, chat_id);
+  const i = p.values ? nextField(p.values) : -1;
+  if (i < 0) return api(token, "sendMessage", { chat_id, ...onMessage(msg, p.values) });
+  const answer = (msg.text || "").startsWith("/") ? null : clean(i, msg.text);
+  if (answer === null) return api(token, "sendMessage", { chat_id, ...question(p.values) });
+  p.values[i] = answer;
+  await saveProfile(token, chat_id, p);
+  return api(token, "sendMessage", { chat_id, ...afterSave(p.values) });
+}
+
 // A button press rewrites its own message so menus don't pile up in the chat.
 async function onPress(token, cb) {
   await api(token, "answerCallbackQuery", { callback_query_id: cb.id });
   const chat_id = cb.message.chat.id, message_id = cb.message.message_id;
-  const data = String(cb.data || "");
-  if (data.startsWith("baru:")) {
+  let data = String(cb.data || "");
+  const fresh = data.startsWith("baru:");
+  if (fresh) {
+    data = data.slice(5);
     await api(token, "editMessageReplyMarkup", { chat_id, message_id, reply_markup: keyboard([]) });
-    return api(token, "sendMessage", { chat_id, ...onButton(data.slice(5)) });
   }
-  const reply = onButton(data);
-  const out = await api(token, "editMessageText", { chat_id, message_id, ...reply });
-  // Too old or deleted messages can't be edited; "not modified" is just a double tap.
-  if (!out.ok && !/not modified/i.test(out.description || "")) await api(token, "sendMessage", { chat_id, ...reply });
+  const send = (reply) => api(token, "sendMessage", { chat_id, ...reply });
+  const rewrite = async (reply) => {
+    const out = await api(token, "editMessageText", { chat_id, message_id, ...reply });
+    // Too old or deleted messages can't be edited; "not modified" is just a double tap.
+    if (!out.ok && !/not modified/i.test(out.description || "")) await send(reply);
+  };
+  const show = fresh ? send : rewrite;
+
+  const [cmd, field, value] = data.split(":");
+  const needsProfile = ["menu", "catat", "data", "ulang", "set", "lewati"].includes(cmd);
+  const p = needsProfile ? await loadProfile(token, chat_id) : { values: null };
+  if (cmd === "set" || cmd === "lewati" || cmd === "ulang") {
+    if (!p.values) return startProfile(token, chat_id);
+    const i = nextField(p.values);
+    if (cmd === "ulang") p.values = newProfile();
+    else if (cmd === "lewati") p.values = p.values.map((v) => (v === EMPTY ? "-" : v));
+    // A button from an older question must not overwrite a different field.
+    else if (i >= 0 && Number(field) === i && clean(i, value) !== null) p.values[i] = clean(i, value);
+    else return show(afterSave(p.values));
+    await saveProfile(token, chat_id, p);
+    return show(afterSave(p.values));
+  }
+  return show(onButton(data, p.values));
 }
 
 module.exports = async (req, res) => {
@@ -173,7 +287,7 @@ module.exports = async (req, res) => {
     if (cb && cb.message) {
       await onPress(token, cb);
     } else if (update.message) {
-      await api(token, "sendMessage", { chat_id: update.message.chat.id, ...onMessage(update.message) });
+      await onText(token, update.message);
     }
   } catch (e) {
     console.error("telegram webhook", e.message);
@@ -181,4 +295,4 @@ module.exports = async (req, res) => {
   return res.status(200).end();
 };
 
-Object.assign(module.exports, { parse, onButton, onMessage, secretFor });
+Object.assign(module.exports, { parse, onButton, onMessage, readProfile, secretFor });

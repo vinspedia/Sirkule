@@ -18,18 +18,18 @@ test("button flow ends with the website FCR formula", () => {
   assert.ok(data(onButton("catat")).includes("k:A"));
   assert.ok(data(onButton("k:A")).includes("p:A:50"));
   assert.ok(data(onButton("p:A:50")).includes("ya:A:50:0"));
-  assert.match(onButton("ya:A:50:0").text, /Tercatat/);
+  assert.match(onButton("ya:A:50:0").text, /Sip/);
   const full = onButton("ya:B:120:100").text;
-  assert.match(full, /FCR 1,2 /);
-  assert.match(full, /Rp13\.950 per kg ikan, rugi Rp750 /); // 1.2 x 11625 vs 1.1 x 12000
+  assert.match(full, /FCR 1,2\)/);
+  assert.match(full, /Rp13\.950 per kg ikan, lebih mahal Rp750 /); // 1.2 x 11625 vs 1.1 x 12000
 });
 
 test("commands, photo, voice, unknown text", () => {
   assert.match(onMessage({ text: "/start" }).text, /Halo/);
-  assert.match(onMessage({ text: "/rapor@SirkuleBot" }).text, /DATA CONTOH/);
-  assert.match(onMessage({ photo: [{}] }).text, /fase pilot/);
-  assert.match(onMessage({ voice: {} }).text, /fase pilot/);
-  assert.match(onMessage({ text: "apa kabar" }).text, /Belum terbaca/);
+  assert.match(onMessage({ text: "/rapor@SirkuleBot" }).text, /CONTOH, bukan data asli/);
+  assert.match(onMessage({ photo: [{}] }).text, /belum bisa/);
+  assert.match(onMessage({ voice: {} }).text, /belum bisa/);
+  assert.match(onMessage({ text: "apa kabar" }).text, /belum paham/);
 });
 
 test("callback data fits Telegram's 64 byte limit", () => {
@@ -59,8 +59,8 @@ test("webhook rejects strangers, answers Telegram, sets itself up", async () => 
 
   const headers = { "x-telegram-bot-api-secret-token": secretFor("test-token") };
   await run({ method: "POST", headers, body: { callback_query: { id: "1", data: "catat", message: { chat: { id: 5 } } } } });
-  assert.deepStrictEqual(calls.map((c) => c[0]), ["answerCallbackQuery", "editMessageText"]);
-  assert.strictEqual(calls[1][1].chat_id, 5);
+  assert.deepStrictEqual(calls.map((c) => c[0]), ["answerCallbackQuery", "getChat", "editMessageText"]);
+  assert.strictEqual(calls[2][1].chat_id, 5);
 
   const press = async (data, reply = { ok: true }) => {
     calls.length = 0;
@@ -74,14 +74,67 @@ test("webhook rejects strangers, answers Telegram, sets itself up", async () => 
   };
   assert.deepStrictEqual(await press("k:A"), ["editMessageText"]);
   assert.strictEqual(calls[1][1].message_id, 9);
-  assert.deepStrictEqual(await press("baru:catat"), ["editMessageReplyMarkup", "sendMessage"]);
-  assert.strictEqual(calls[2][1].text, "Kolam yang mana?");
-  assert.deepStrictEqual(await press("menu", { ok: false, description: "message can't be edited" }), ["editMessageText", "sendMessage"]);
-  assert.deepStrictEqual(await press("menu", { ok: false, description: "Bad Request: message is not modified" }), ["editMessageText"]);
+  assert.deepStrictEqual(await press("baru:catat"), ["editMessageReplyMarkup", "getChat", "sendMessage"]);
+  assert.match(calls[3][1].text, /Kolam yang mana/);
+  assert.deepStrictEqual(await press("menu", { ok: false, description: "message can't be edited" }), ["getChat", "editMessageText", "sendMessage"]);
+  assert.deepStrictEqual(await press("menu", { ok: false, description: "Bad Request: message is not modified" }), ["getChat", "editMessageText"]);
 
   calls.length = 0;
   const setup = await run({ method: "GET", query: { setup: "1" } });
   assert.strictEqual(setup.body.webhook, true);
   assert.strictEqual(calls[0][1].url, "https://sirkule.vercel.app/api/telegram");
+  delete process.env.TELEGRAM_BOT_TOKEN;
+});
+
+test("new user is asked about the pond, answers are kept in the pinned message", async () => {
+  // A tiny fake Telegram chat: it remembers the pinned message like the real one.
+  const sent = {};
+  let pinned = null, nextId = 100, log = [];
+  global.fetch = async (url, opt) => {
+    const method = url.split("/").pop(), body = JSON.parse(opt.body);
+    log.push([method, body]);
+    let result = {};
+    if (method === "sendMessage") { result = { message_id: ++nextId }; sent[nextId] = body.text; }
+    if (method === "editMessageText") sent[body.message_id] = body.text;
+    if (method === "pinChatMessage") pinned = body.message_id;
+    if (method === "getChat") result = pinned ? { pinned_message: { message_id: pinned, text: sent[pinned] } } : {};
+    return { json: async () => ({ ok: true, result }) };
+  };
+  process.env.TELEGRAM_BOT_TOKEN = "test-token";
+  const headers = { "x-telegram-bot-api-secret-token": secretFor("test-token") };
+  const res = { status() { return this; }, end() { return this; }, json() { return this; } };
+  const post = async (body) => { log = []; await handler({ method: "POST", headers, query: {}, body }, res); };
+  const say = (text) => post({ message: { chat: { id: 5 }, text } });
+  const press = (data) => post({ callback_query: { id: "1", data, message: { message_id: 50, chat: { id: 5 } } } });
+  const last = () => log[log.length - 1][1];
+  const profile = () => handler.readProfile(sent[pinned]);
+
+  await say("/start");
+  assert.match(last().text, /\(1\/4\)/);
+  assert.ok(pinned);
+  await post({ message: { chat: { id: 5 }, pinned_message: {} } });
+  assert.strictEqual(log.length, 0);
+  await say("Asep");
+  await say("Cibanteng");
+  await say("banyak");
+  assert.match(last().text, /\(3\/4\)/);
+  await press("set:2:2");
+  await press("set:2:4"); // old button: ignored
+  await say("1.500");
+  assert.deepStrictEqual(profile(), ["Asep", "Cibanteng", "2", "1.500"]);
+  assert.match(last().text, /udah kesimpan/);
+  await say("/start");
+  assert.match(last().text, /Halo Asep!/);
+
+  await press("catat");
+  const buttons = last().reply_markup.inline_keyboard.flat().map((b) => b.callback_data);
+  assert.deepStrictEqual(buttons, ["k:A", "k:B", "menu"]);
+
+  await press("ulang");
+  assert.match(last().text, /\(1\/4\)/);
+  await press("lewati");
+  assert.deepStrictEqual(profile(), ["-", "-", "-", "-"]);
+  await say("kolam A 2 karung");
+  assert.match(last().text, /Udah bener/);
   delete process.env.TELEGRAM_BOT_TOKEN;
 });
