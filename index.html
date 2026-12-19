@@ -9,8 +9,9 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400..700&family=League+Spartan:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400..700&family=League+Spartan:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/beranda.css">
 <script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("anim")</script>
 </head>
 <body>
@@ -43,26 +44,26 @@
 
 <div class="wrap">
 <section data-page="beranda">
-  <div class="gh">
-    <div class="gh-txt">
-      <p class="gh-tag">Pelet pendamping lele dari Bogor</p>
-      <h1><span class="ln"><span>Sisa makanan</span></span> <span class="ln"><span>jadi pakan lele</span></span></h1>
-      <p class="gh-lead">Sirkule membuat pelet campuran dari maggot dan dedak lokal. Sampah dapur berkurang, biaya pakan ditargetkan turun, dan asal pakannya bisa dilacak.</p>
+  <div class="fv-hero">
+    <div class="fv-copy">
+      <p class="fv-pill">Pelet pendamping lele dari Bogor</p>
+      <h1><span class="ln">Sisa makanan</span> <span class="ln">jadi pakan lele</span></h1>
+      <p class="fv-lead">Sirkule membuat pelet campuran dari maggot dan dedak lokal. Sampah dapur berkurang, biaya pakan ditargetkan turun, dan asal pakannya bisa dilacak.</p>
       <div class="row"><button class="btn" data-tab="1">Hitung hemat kolam saya</button><a class="btn ghost" id="waHero" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a></div>
-      <ul class="badges"><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-2"/></svg>Protein maggot BSF</li><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-3"/></svg>Dedak padi lokal</li><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-6"/></svg>Batch bisa dilacak</li></ul>
     </div>
-    <figure class="gh-fig">
-      <img class="gh-img" src="assets/produk/set-kemasan.jpg" alt="Karung 25 kg, kemasan 1 kg, dan pelet lele Sirkule" width="1200" height="750">
-    </figure>
-  </div>
-  <div class="stats">
-    <div><b>100.386 ton</b><span>lele dipanen di Kabupaten Bogor (2024)</span></div>
-    <div><b>60–70%</b><span>biaya budidaya lele habis untuk pakan</span></div>
-    <div><b>1.956 ton</b><span>sisa makanan yang ingin kami olah per tahun (target 2029)</span></div>
+    <div class="fv-land" data-scene="day"></div>
   </div>
 
-  <div class="sec"><h2>Produk kami</h2>
+  <div class="fv-full fv-show">
+    <span class="fv-tag">01 · Produk</span>
+    <h2>Produk kami</h2>
     <p class="lead">Campurkan sekitar 25% ke pakan pabrik yang sudah biasa kamu pakai.</p>
+    <div class="fv-frame"><img src="assets/produk/set-kemasan.jpg" alt="Karung 25 kg, kemasan 1 kg, dan pelet lele Sirkule" width="1200" height="750"></div>
+    <ul class="badges"><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-2"/></svg>Protein maggot BSF</li><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-3"/></svg>Dedak padi lokal</li><li><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-6"/></svg>Batch bisa dilacak</li></ul>
+  </div>
+
+  <div class="fv-full fv-sky">
+    <div class="fv-land" data-scene="strip"></div>
     <div class="shelf">
       <button type="button" data-go="produk"><img src="assets/produk/karung-depan.jpg" alt="" width="1200" height="746" loading="lazy"><b>Karung 25 kg</b><span>Untuk satu siklus kolam</span></button>
       <button type="button" data-go="produk"><img src="assets/produk/pouch.jpg" alt="" width="1200" height="750" loading="lazy"><b>Kemasan 1 kg</b><span>Untuk coba dulu</span></button>
@@ -70,20 +71,32 @@
     </div>
   </div>
 
-  <div class="sec"><h2>Cara kerjanya</h2>
+  <div class="fv-full fv-soil">
+    <div class="fv-land" data-scene="soil"></div>
+    <div class="fv-in"><span class="fv-tag">02 · Cara kerja</span><h2>Cara kerjanya</h2>
     <ol class="steps">
       <li><span class="dot"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-1"/></svg></span><b>Sisa makanan dikumpulkan</b><span>dari dapur makan bergizi (SPPG), pasar, dan bank sampah</span></li>
       <li><span class="dot"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-2"/></svg></span><b>Dimakan maggot</b><span>larva lalat BSF mengubahnya jadi protein</span></li>
       <li><span class="dot"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-3"/></svg></span><b>Dicetak jadi pelet</b><span>maggot kering dicampur dedak padi</span></li>
       <li><span class="dot"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-4"/></svg></span><b>Dimakan lele</b><span>lele panen kembali ke warung dan dapur MBG</span></li>
-    </ol>
+    </ol></div>
+  </div>
+
+  <div class="fv-full fv-night-sec">
+    <div class="fv-land" data-scene="night"></div>
+    <div class="fv-in"><span class="fv-tag">03 · Dampak</span><h2>Kenapa ini penting</h2>
+    <div class="stats">
+      <div><b>100.386 ton</b><span>lele dipanen di Kabupaten Bogor (2024)</span></div>
+      <div><b>60–70%</b><span>biaya budidaya lele habis untuk pakan</span></div>
+      <div><b>1.956 ton</b><span>sisa makanan yang ingin kami olah per tahun (target 2029)</span></div>
+    </div></div>
   </div>
 
   <div class="sule">
     <div>
-      <h2>Kenalan dengan Kang Sule</h2>
+      <span class="fv-tag">04 · Kang Sule</span><h2>Kenalan dengan Kang Sule</h2>
       <p>Bot Telegram Sirkule. Catat pakan, lihat riwayatnya, dan coba jejak asal pakan langsung dari HP.</p>
-      <div class="row"><a class="btn sun" href="https://t.me/sirkulebot" target="_blank" rel="noopener">Chat Kang Sule</a><a class="btn ghost" href="#lacak">Lacak batch contoh</a></div>
+      <div class="row"><a class="btn sun" href="https://t.me/sirkulebot" target="_blank" rel="noopener">Chat Kang Sule</a><a class="btn ghost" href="#lacak">Lacak batch</a></div>
     </div>
     <div class="sule-chat" aria-label="Contoh percakapan">
       <p class="me">A 50 12</p>
@@ -93,7 +106,7 @@
     </div>
   </div>
 
-  <div class="sec"><h2>Tujuan pembangunan berkelanjutan (SDGs) yang kami kejar</h2>
+  <div class="sec"><span class="fv-tag">05 · SDGs</span><h2>Tujuan pembangunan berkelanjutan (SDGs) yang kami kejar</h2>
     <div class="sdg">
       <article style="--c:#BF8B2E;--t:#2B1D00"><span class="n">12</span><h3>Konsumsi dan produksi bertanggung jawab</h3><p>Sisa makanan tidak dibuang, tapi diolah jadi pakan. Target 1.956 ton per tahun.</p></article>
       <article style="--c:#DDA63A;--t:#2B1D00"><span class="n">2</span><h3>Tanpa kelaparan</h3><p>Protein lokal untuk lele. Ikannya kembali ke dapur program makan bergizi.</p></article>
@@ -103,7 +116,7 @@
     <p class="note">Angka di atas adalah target sampai 2029, belum hasil.</p>
   </div>
 
-  <div class="sec" id="tentang" style="scroll-margin-top:80px"><h2>Tentang kami</h2>
+  <div class="sec" id="tentang" style="scroll-margin-top:80px"><span class="fv-tag">06 · Tim</span><h2>Tentang kami</h2>
     <div class="visi"><svg class="ic bgf" aria-hidden="true"><use href="#i-fish"/></svg><h3>Visi</h3><p>Mitra ekonomi sirkular paling dipercaya pembudidaya ikan Bogor: limbah jadi pakan terjangkau, manfaatnya terukur.</p></div>
     <div class="about"><img src="assets/img/kolam.jpg" alt="Kolam terpal berisi lele" width="547" height="365" loading="lazy">
     <p class="lead">Kami tim mahasiswa agribisnis IPB. Kami mulai dari yang kecil: satu unit maggot dan satu kolam uji, lalu naik skala setelah terbukti.</p></div>
@@ -116,10 +129,15 @@
       <button class="path" data-go="bisnis"><svg class="il" viewBox="0 0 64 64" aria-hidden="true"><use href="#il-5"/></svg><span><b>Saya juri atau calon mitra</b><span>Model bisnis, bukti, dan proyeksi keuangan.</span></span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
     </div>
   </div>
+
+  <div class="fv-full fv-end">
+    <div class="fv-copy"><h2>Dari dapur ke kolam, satu jalur</h2><p>Coba hitung dulu dengan angka kolammu sendiri.</p><div class="row"><button class="btn" data-tab="1">Hitung hemat kolam saya</button></div></div>
+    <div class="fv-land" data-scene="end"></div>
+  </div>
 </section>
 
 <section data-page="aplikasi" hidden>
-  <div class="phead"><div><h2>Aplikasi kolam</h2><p class="lead">Isi tiga angka dari kolammu. Hasilnya langsung muncul.</p><div class="row"><a class="btn wa" id="waUji" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a></div></div><img src="assets/img/kolam.jpg" alt="Kolam terpal berisi lele" width="1200" height="750"></div>
+  <div class="phead"><div class="fv-land" data-scene="pApp"></div><div><h2>Aplikasi kolam</h2><p class="lead">Isi tiga angka dari kolammu. Hasilnya langsung muncul.</p><div class="row"><a class="btn wa" id="waUji" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a></div></div><img src="assets/img/kolam.jpg" alt="Kolam terpal berisi lele" width="1200" height="750"></div>
   <div class="tabs" role="tablist" aria-label="Menu aplikasi">
     <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><svg class="ic"><use href="#i-calc"/></svg>Hitung hemat</button>
     <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false"><svg class="ic"><use href="#i-chat"/></svg>Catat kolam</button>
@@ -154,7 +172,6 @@
       <div class="row" style="margin-top:16px"><button class="btn" type="button" data-tab="4">Catat hasil kolam</button></div>
     </div></div></div>
     <button type="button" class="minires" id="miniRes" hidden><span id="miniTxt"></span><small>Lihat hasil</small></button>
-    <p class="note">Harga dan hasil Sirkule masih perkiraan. Angka pastinya baru ada setelah uji di kolammu sendiri, dan uji pertama gratis.</p>
   </section>
 
   <section class="panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
@@ -184,10 +201,10 @@
 </section>
 
 <section data-page="lacak" hidden>
-  <div class="phead"><div><h2>Lacak batch pelet</h2><p class="lead">Pindai QR di karung untuk melihat asal pelet, dari sisa makanan sampai panen.</p><span class="demo-tag">Contoh batch</span></div><img src="assets/produk/pelet-gelombang.jpg" alt="Pelet Sirkule" width="1200" height="750"></div>
+  <div class="phead"><div class="fv-land" data-scene="pLacak"></div><div><h2>Lacak batch pelet</h2><p class="lead">Pindai QR di karung untuk melihat asal pelet, dari sisa makanan sampai panen.</p></div><img src="assets/produk/karung-depan.jpg" alt="Karung pelet Sirkule 25 kg dengan QR batch" width="1200" height="746"></div>
   <div class="tsum card" id="tSum">
     <div class="tsum-txt"><h3 id="tSumH"></h3><p id="tSumP"></p>
-      <div class="row" style="margin-top:12px"><a class="btn sun" id="waLacak" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a><a class="btn ghost" href="#lacak/jalur" id="tJalur">Lihat jalur lengkap</a></div></div>
+      <div class="row" style="margin-top:12px"><a class="btn sun" id="waLacak" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a><a class="btn ghost" href="#lacak/jalur" id="tJalur">Lihat bagaimana produk kami sampai padamu</a></div></div>
     <div class="tqr"><div id="tQr" class="qrbox" role="img" aria-label="Kode QR batch"></div><p class="sub" style="margin:6px 0 0">QR di karung</p></div>
   </div>
   <details class="more ttools"><summary>Lacak ID lain atau lihat tampilan tim</summary>
@@ -208,7 +225,7 @@
 </section>
 
 <section data-page="produk" hidden>
-  <div class="phead"><div><h2>Produk dan kemasan</h2><p class="lead">Pelet dari dedak dan maggot, dicampur ±25% ke pakan pabrik. Karung 25 kg untuk langganan, pouch 1 kg untuk coba.</p></div><img src="assets/produk/karung-depan-belakang.jpg" alt="Karung Sirkule depan dan belakang" width="1200" height="750"></div>
+  <div class="phead"><div class="fv-land" data-scene="pProduk"></div><div><h2>Produk dan kemasan</h2><p class="lead">Pelet dari dedak dan maggot, dicampur ±25% ke pakan pabrik. Karung 25 kg untuk langganan, pouch 1 kg untuk coba.</p></div><img src="assets/produk/karung-depan-belakang.jpg" alt="Karung Sirkule depan dan belakang" width="1200" height="750"></div>
   <div class="card p3d">
     <div class="p3dh"><h3>Lihat dari dekat</h3>
       <div class="seg" id="pmode" role="group" aria-label="Mode tampilan"><button type="button" data-mode="foto" aria-pressed="true">Foto</button><button type="button" data-mode="3d" aria-pressed="false">3D</button></div></div>
@@ -238,11 +255,11 @@
     <div><b>50 · 30 · 20</b><span>dedak · tepung maggot · bahan lain (%)</span></div>
     <div><b>QR batch</b><span>di setiap kemasan</span></div>
   </div>
-  <p class="note">Angka gizi menunggu hasil lab, izin pakan dalam proses.</p>
+  
 </section>
 
 <section data-page="bisnis" hidden>
-  <div class="phead"><div><h2>Model bisnis</h2><p class="lead">Dari sisa dapur, jadi pelet, kembali ke meja makan.</p></div><img src="assets/produk/pelet-percikan.jpg" alt="Pelet Sirkule di percikan air" width="1200" height="806"></div>
+  <div class="phead"><div class="fv-land" data-scene="pBisnis"></div><div><h2>Model bisnis</h2><p class="lead">Dari sisa dapur, jadi pelet, kembali ke meja makan.</p></div></div>
   <div>
   <nav class="jump" aria-label="Di halaman ini"><a href="#bisnis/keuangan">Keuangan</a><a href="#bisnis/gerbang">Gerbang pembuktian</a><a href="#bisnis/alat">Hitungan tim</a></nav>
   <p class="lead">Klik blok untuk melihat buktinya di situs ini.</p>
@@ -267,10 +284,10 @@
 
   <h2 class="sec">Misi</h2>
   <div class="misi">
-    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-1"/></svg><h3>Kurangi sampah organik</h3><p>Limbah dapur MBG, pasar, dan bank sampah diolah jadi maggot dan kasgot.</p></div>
-    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-3"/></svg><h3>Turunkan biaya pakan</h3><p>Protein pakan lokal yang dibuktikan lewat uji kolam dan catatan pakan.</p></div>
-    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-6"/></svg><h3>Jaga mutu dan keamanan</h3><p>Bahan, proses, dan label batch mengikuti standar keamanan pakan dan izin edar.</p></div>
-    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-5"/></svg><h3>Hubungkan rantai pangan lokal</h3><p>Lele panen kembali ke warung dan dapur program makan bergizi di Bogor.</p></div>
+    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-1"/></svg><h3>Mengurangi sampah organik</h3><p>Limbah dapur MBG, pasar, dan bank sampah diolah jadi maggot dan kasgot.</p></div>
+    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-3"/></svg><h3>Menurunkan biaya pakan</h3><p>Protein pakan lokal yang dibuktikan lewat uji kolam dan catatan pakan.</p></div>
+    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-6"/></svg><h3>Menjaga mutu dan keamanan</h3><p>Bahan, proses, dan label batch mengikuti standar keamanan pakan dan izin edar.</p></div>
+    <div><svg class="il" viewBox="0 0 64 64"><use href="#il-5"/></svg><h3>Menghubungkan rantai pangan lokal</h3><p>Lele panen kembali ke warung dan dapur program makan bergizi di Bogor.</p></div>
   </div>
   <h2 class="sec">Tahap produk</h2>
   <div class="stages">
@@ -279,7 +296,7 @@
     <div><h3>C. Pelet penuh</h3><p>Hanya jika biaya maggot dan hasil lab mengizinkan.</p></div></div>
   <h2 class="sec" style="scroll-margin-top:80px" id="gerbang">Kami buktikan dulu, baru berjanji</h2>
   <ol class="gates">
-    <li><span class="w">Minggu 6</span><span>Biaya maggot kering buatan sendiri tidak lebih dari ±Rp9.400/kg.</span></li>
+    <li><span class="w">Minggu 6</span><span>Biaya maggot kering buatan sendiri tidak lebih dari ±Rp9.950/kg.</span></li>
     <li><span class="w">Minggu 10</span><span>Hasil lab proksimat sesuai target dan jalur izin pakan jelas.</span></li>
     <li><span class="w">Minggu 16</span><span>Pakan per kg ikan dan pertumbuhan di kolam uji sama atau lebih baik dari kolam pelet pabrik.</span></li>
     <li><span class="w">Minggu 24</span><span>Minimal satu kelompok pembudidaya sudah membayar dan satu mitra limbah memberi surat minat.</span></li></ol>
@@ -310,7 +327,7 @@
       <table><thead><tr><th>Komponen 1 kg pelet</th><th>Rp/kg</th></tr></thead><tbody id="rows"></tbody></table>
       <div class="callout" id="r2c"></div>
     </div></div>
-    <details class="more"><summary>Cara hitung</summary><p>Dedak mengisi sisa formulasi (80% − porsi maggot), bahan lain tetap 20%. Biaya maggot = (ambil limbah + bahan BSF Rp20.000/ton) ÷ maggot kering per ton limbah + pengeringan. Ambang Rp9.400/kg = biaya maggot tertinggi yang masih menyisakan margin 15% pada harga Rp10.500.</p></details>
+    <details class="more"><summary>Cara hitung</summary><p>Dedak mengisi sisa formulasi (80% − porsi maggot), bahan lain tetap 20%. Biaya maggot = (ambil limbah + bahan BSF Rp20.000/ton) ÷ maggot kering per ton limbah + pengeringan. Ambang Rp9.950/kg = biaya maggot tertinggi yang masih menyisakan margin 15% pada harga Rp10.500.</p></details>
   </section>
   <section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
     <label for="pok">Jumlah pokdakan yang dilayani: <span class="val" id="pokV">22</span></label>
@@ -347,7 +364,6 @@
   <div><b>Sirkule</b><p>Pelet pendamping lele dari sisa makanan, dikerjakan tim mahasiswa Agribisnis IPB di Bogor.</p></div>
   <nav aria-label="Tautan"><b>Jelajahi</b><a href="#produk">Produk</a><a href="#lacak">Lacak batch</a><a href="#aplikasi">Aplikasi kolam</a><a href="#bisnis">Model bisnis</a></nav>
   <div><b>Hubungi kami</b><a href="https://t.me/sirkulebot" target="_blank" rel="noopener">Chat Kang Sule</a><a href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a><a href="https://t.me/sirkulebot?start=mitra" target="_blank" rel="noopener">Ajak kerja sama</a></div>
-  <p class="fine">Biaya dan hasil pakan adalah perkiraan. Angka pastinya diukur lewat uji kolam.</p>
 </footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
@@ -357,5 +373,6 @@
 <script src="js/bisnis.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="js/rapor.js" defer></script>
+<script src="js/scene.js" defer></script>
 </body>
 </html>

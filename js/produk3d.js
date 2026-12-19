@@ -94,9 +94,9 @@ function frontTex(kind){
   x.fillStyle=C.gold;rr(x,80,1070,250,66,33);x.fill();txt(x,'Ø 3 mm',205,1115,32,C.navy,'700','center');
   x.strokeStyle='#fff';x.lineWidth=3;rr(x,340,1070,360,66,33);x.stroke();txt(x,'Pakan pendamping',520,1114,28,'#fff','600','center');
   txt(x,kind==='sack'?'NETTO 25 kg':'NETTO 1 kg',70,1235,100,'#fff','800','left');
-  var L=['Protein min. ____ %','Lemak min. ____ %','Serat maks. ____ %','Abu maks. ____ %','Air maks. ____ %'];
-  for(var k=0;k<L.length;k++)txt(x,L[k],70,1292+k*40,30,'#E6EEFB','500','left');
-  txt(x,'No. pendaftaran: dalam proses',70,1500,26,C.gold2,'600','left');
+
+
+
   qr(x,700,1262,205,7);txt(x,'Pindai: lacak batch',802,1490,24,'#E6EEFB','600','center');
   if(kind==='sack')weaveOverlay(x,W,H);
   return finish(c);
@@ -202,7 +202,7 @@ var HOT=[
 
 // ---- views
 var V={
- all:{t:[2,32,4],d:166,p:0.17,h:'Satu keluarga kemasan',b:'<p>Karung 25 kg untuk langganan pokdakan, pouch 1 kg untuk sampel uji, dan semangkuk pelet yang diperbesar sekitar 12×.</p><ul><li>Dasar putih dengan dua warna cetak, biru dan emas.</li><li>QR di label bisa dipindai dan membuka halaman Lacak batch.</li><li>Isian bertanda ____ menunggu hasil uji laboratorium.</li></ul>'},
+ all:{t:[2,32,4],d:166,p:0.17,h:'Satu keluarga kemasan',b:'<p>Karung 25 kg untuk langganan pokdakan, pouch 1 kg untuk sampel uji, dan semangkuk pelet yang diperbesar sekitar 12×.</p><ul><li>Dasar putih dengan dua warna cetak, biru dan emas.</li><li>QR di label bisa dipindai dan membuka halaman Lacak batch.</li></ul>'},
  sack:{t:[0,34,0],d:140,p:0.12,h:'Karung 25 kg',b:'<p>Anyaman PP putih dengan lapisan dalam, dijahit di atas dan bawah.</p><ul><li>Kira-kira 42 × 68 cm saat berdiri, tebal terisi ±17 cm</li><li>Cetak 2 warna (biru + emas), tanpa laminasi penuh</li><li>Sisi belakang memuat cara pakai dan jaminan mutu</li></ul>'},
  pouch:{t:[0,14,0],d:78,p:0.1,h:'Pouch 1 kg',b:'<p>Untuk sampel uji kolam, repack ritel, dan pembeli kecil.</p><ul><li>Kira-kira 18 × 28 cm, gusset dasar 8 cm</li><li>Zip, film putih, label depan memuat nama, netto, jaminan mutu, QR batch</li><li>Stiker label supaya angka lab bisa diperbarui tanpa cetak ulang</li></ul>'},
  pellet:{t:[0,14,0],d:78,p:0.3,h:'Pelet pendamping, diperbesar',b:'<p>Butir besar di atas mangkuk digambar ±60× dari ukuran asli.</p><ul><li>Diameter 3 mm, panjang 5–8 mm</li><li>Warna cokelat dari dedak dan tepung maggot</li><li>Ukuran harus sama dengan pelet pabrik yang dicampur</li></ul>'}

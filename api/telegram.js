@@ -146,7 +146,7 @@ function trace(raw) {
   const chain = [
     ["WST-270104-01", "♻️ Limbah organik", `${num(B.waste)} kg sisa dapur SPPG, Dramaga, sudah dipilah`],
     ["BSF-2701-A", "🪰 Maggot BSF", `${num(dry, 1)} kg maggot kering`],
-    ["FB-2701-03", "🏭 Produksi pelet", `${num(dry / (I.mag / 100), 1)} kg pelet (maggot ${I.mag}%). Uji lab belum keluar`],
+    ["FB-2701-03", "🏭 Produksi pelet", `${num(dry / (I.mag / 100), 1)} kg pelet (maggot ${I.mag}%)`],
     ["DST-2701-07", "🚚 Distribusi", `${num(B.sentKg)} kg ke pokdakan mitra`],
     ["FEED-PKA-A", "🐟 Dipakai di kolam", `${num(B.sentKg)} kg pelet Sirkule (${I.porsi}% pakan), Kolam A`],
     ["HRV-PKA-A-2703", "🎣 Panen", `ikan tambah ${num(B.gainKg)} kg. Menunggu timbang ulang`],

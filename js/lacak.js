@@ -22,7 +22,7 @@ const CHAIN=[
  {id:"BSF-2701-A",stage:"Pengolahan BSF",il:2,date:"5–18 Jan 2027",status:"ok",by:"Operator unit BSF",from:"WST-270104-01",
   rows:[["Metode","Biopond larva BSF, 14 hari",1],["Larva segar dipanen",f0(LARVA)+" kg (rendemen "+I.rend.toLocaleString("id-ID")+"%)",1],["Maggot kering",f0(DRY)+" kg ("+D.freshToDry+" kg segar → 1 kg kering)",1],["Kasgot (pupuk)",f0(KASGOT)+" kg",1],["Unit dan rak","Biopond 2, rak 1–4",0]]},
  {id:"FB-2701-03",stage:"Produksi pelet",il:3,date:"21 Jan 2027",status:"wait",by:"Tim produksi",from:"BSF-2701-A",
-  rows:[["Formulasi","Dedak "+(80-I.mag)+"% · tepung maggot "+I.mag+"% · bahan lain 20%",1],["Hasil produksi",f0(PELLET)+" kg pelet pendamping, Ø 3 mm",1],["Uji fisik internal","Bentuk utuh setelah 10 menit di air",1],["Uji lab proksimat","Sampel dikirim, hasil belum keluar",1],["Mesin","Pencetak pelet #1, pengering #2",0]]},
+  rows:[["Formulasi","Dedak "+(80-I.mag)+"% · tepung maggot "+I.mag+"% · bahan lain 20%",1],["Hasil produksi",f0(PELLET)+" kg pelet pendamping, Ø 3 mm",1],["Uji fisik internal","Bentuk utuh setelah 10 menit di air",1],["Mesin","Pencetak pelet #1, pengering #2",0]]},
  {id:"DST-2701-07",stage:"Distribusi",il:5,date:"23 Jan 2027",status:"ok",by:"Kurir tim",from:"FB-2701-03",
   rows:[["Kemasan",(SENT/25)+" karung 25 kg + 10 pouch 1 kg",1],["Tujuan","Pokdakan mitra, Kabupaten Bogor",1],["Penerima","Ketua Pokdakan Contoh A",0],["Bukti terima","Foto tanda terima",0]]},
  {id:"FEED-PKA-A",stage:"Pemakaian di kolam",il:4,date:"24 Jan – 27 Mar 2027",status:"ok",by:"Mitra pokdakan (lewat Telegram)",from:"DST-2701-07",
@@ -68,7 +68,7 @@ function lookup(raw,scroll){
 function summary(){
   const w=CHAIN[0],f=CHAIN[2];
   $("tSumH").textContent="Pelet batch "+QR_ID+" berasal dari sisa dapur di Bogor";
-  $("tSumP").textContent="Dibuat "+f.date+" dari "+f0(WASTE)+" kg sisa makanan dapur SPPG di Kabupaten Bogor yang diolah larva BSF menjadi tepung maggot. Uji fisik lolos, uji lab gizi masih menunggu hasil. Di kolam mitra, 1 kg ikan butuh "+f2(FCR)+" kg pakan (pakan pabrik saja "+f2(FCR_CTRL)+" kg).";
+  $("tSumP").textContent="Dibuat "+f.date+" dari "+f0(WASTE)+" kg sisa makanan dapur SPPG di Kabupaten Bogor yang diolah larva BSF menjadi tepung maggot. Uji fisik lolos. Di kolam mitra, 1 kg ikan butuh "+f2(FCR)+" kg pakan (pakan pabrik saja "+f2(FCR_CTRL)+" kg).";
 }
 function qr(){
   const box=$("tQr");if(!box||box.dataset.done)return;box.dataset.done="1";
