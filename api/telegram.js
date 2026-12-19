@@ -8,6 +8,8 @@ const crypto = require("crypto");
 globalThis.window = globalThis.window || {};
 require("../js/data.js"); // same assumption numbers as the website
 const D = globalThis.window.SIRKULE;
+const DA = require("../js/daerah.js");
+const AI = require("./ai.js");
 
 const SITE = "https://sirkule.vercel.app";
 const SACK_KG = 25;
@@ -44,7 +46,7 @@ function parse(text) {
 // New users answer these once, in order.
 const FIELDS = [
   { label: "Nama", ask: "Enaknya aku panggil kamu siapa? 😊" },
-  { label: "Kampung", ask: "Kolamnya di kampung mana nih? 🏡" },
+  { label: "Kecamatan", alias: "Kampung", ask: "Kolamnya di kecamatan mana nih? 🏡", choices: ["Parung", "Ciseeng", "Gunung Sindur", "Kemang", "Dramaga", "Ciampea"] },
   { label: "Jumlah kolam", ask: "Ada berapa kolam lelenya? 🐟", choices: ["1", "2", "3", "4"], max: 50 },
   { label: "Ikan per kolam", ask: "Satu kolam isinya kira-kira berapa ekor?", choices: ["500", "1.000", "2.000", "3.000"], max: 1000000 },
 ];
@@ -58,8 +60,9 @@ function readProfile(text) {
   if (!String(text || "").startsWith(HEADER)) return null;
   const lines = text.split("\n");
   return FIELDS.map((f) => {
-    const line = lines.find((l) => l.startsWith(f.label + ": "));
-    return line ? line.slice(f.label.length + 2) : EMPTY;
+    // alias: the label used by profiles pinned before the field was renamed.
+    const label = [f.label, f.alias].find((x) => x && lines.some((l) => l.startsWith(x + ": ")));
+    return label ? lines.find((l) => l.startsWith(label + ": ")).slice(label.length + 2) : EMPTY;
   });
 }
 
@@ -75,10 +78,13 @@ function clean(i, raw) {
 
 function question(values) {
   const i = nextField(values), f = FIELDS[i];
-  const rows = f.choices ? [f.choices.map((c) => btn(c, `set:${i}:${c}`))] : [];
+  const rows = [];
+  for (let n = 0; f.choices && n < f.choices.length; n += f.max ? 4 : 3) {
+    rows.push(f.choices.slice(n, n + (f.max ? 4 : 3)).map((c) => btn(c, `set:${i}:${c}`)));
+  }
   rows.push([btn("Lewati dulu", "lewati")]);
   return {
-    text: `(${i + 1}/${FIELDS.length}) ${f.ask}` + (f.choices ? "\nTekan tombol atau ketik angkanya." : "\nKetik jawabanmu."),
+    text: `(${i + 1}/${FIELDS.length}) ${f.ask}` + (!f.choices ? "\nKetik jawabanmu." : f.max ? "\nTekan tombol atau ketik angkanya." : "\nTekan tombol, atau ketik kalau tidak ada."),
     reply_markup: keyboard(rows),
   };
 }
@@ -167,9 +173,10 @@ const keyboard = (rows) => ({ inline_keyboard: rows });
 const MENU = keyboard([
   [btn("📝 Catat pakan", "catat")],
   [btn("🧾 Riwayat", "riwayat"), btn("🔎 Lacak pakan", "lacak")],
-  [btn("📊 Rapor tetangga", "rapor"), btn("📋 Data kolam", "data")],
+  [btn("📊 Rapor Pokdakan", "rapor"), btn("🌤️ Cuaca", "cuaca")],
+  [btn("📏 Ukur lele", "ukur"), btn("📋 Data kolam", "data")],
   [btn("🐟 Minta uji kolam gratis", "uji")],
-  [btn("📷 Foto lele", "foto"), btn("❓ Bantuan", "bantuan")],
+  [btn("❓ Bantuan", "bantuan")],
   [{ text: "Buka web Sirkule", url: SITE }],
 ]);
 const BACK = keyboard([[btn("⬅️ Kembali", "menu")]]);
@@ -193,11 +200,35 @@ const welcome = (profile) => {
 };
 const HELP = `Santai, gampang kok 😄\n1. Tekan Catat pakan, pilih kolam, pilih jumlah.\n2. Atau ketik: kolam A 2 karung (1 karung = ${SACK_KG} kg)\n` +
   "3. Mau tahu irit atau boros? Ketik: kolam A pakan 120 kg ikan naik 100 kg\n4. Lihat catatanmu: /riwayat. Lacak asal pakan: /lacak FB-2701-03\n\nCatatanmu aman tersimpan kalau aku bilang \"udah aku simpan\".";
-const RAPOR = "📊 Rapor tetangga (contoh)\n\n" +
-  "Untuk 1 kg ikan, rata-rata habis pakan:\nKampung A: 1,18 kg\nKampung B: 1,09 kg\nKampung C: 1,14 kg\n\n" +
-  "Makin kecil, makin irit. Nama tidak ditampilkan.";
-const PHOTO = "📷 Wah, nimbang lele dari foto aku belum bisa, masih disiapin.\n" +
-  "Sementara timbang manual dulu, lalu ketik: kolam A pakan 120 kg ikan naik 100 kg";
+// web_app opens the measuring page inside Telegram (private chats only).
+const UKUR = {
+  text: "📏 Ukur lele\n1. Taruh lele di samping KTP atau penggaris.\n2. Foto lurus dari atas.\n3. Tekan tombol di bawah, buka fotonya, lalu tandai ujung kartu dan ujung lele.",
+  reply_markup: keyboard([[{ text: "📷 Buka alat ukur", web_app: { url: SITE + "/#aplikasi/ukur" } }], [btn("⬅️ Kembali", "menu")]]),
+};
+const area = (profile) => profile && DA.cariKecamatan(profile[1]);
+const areaButtons = (cmd) => {
+  const rows = [];
+  for (let i = 0; i < DA.KECAMATAN.length; i += 3) rows.push(DA.KECAMATAN.slice(i, i + 3).map((k) => btn(k.nama, `${cmd}:${k.id}`)));
+  rows.push([btn("⬅️ Kembali", "menu")]);
+  return keyboard(rows);
+};
+// Rapor for one kecamatan, with a way to see the others.
+const rapor = (id) => ({
+  text: DA.teksRapor(id),
+  reply_markup: keyboard([[btn("Pilih daerah", "daerah"), btn("Semua daerah", "rapor:semua")], [btn("⬅️ Kembali", "menu")]]),
+});
+async function cuaca(id) {
+  const k = DA.KECAMATAN.find((x) => x.id === id);
+  if (!k) return { text: "Mau lihat cuaca kecamatan mana? 🌤️", reply_markup: areaButtons("cuaca") };
+  const reply_markup = keyboard([[btn("Ganti daerah", "cuaca:pilih")], [btn("⬅️ Kembali", "menu")]]);
+  try {
+    return { text: DA.teksCuaca(k, await DA.cuaca(k)), reply_markup };
+  } catch (e) {
+    console.error("cuaca", e.message);
+    return { text: "⚠️ Cuaca belum bisa diambil. Coba lagi sebentar ya.", reply_markup };
+  }
+}
+const PHOTO = "📷 Fotonya sudah masuk, tapi aku belum bisa baca ukurannya otomatis.\nBuka alat ukur, lalu tandai lele di foto itu.";
 const VOICE = "🎙️ Maaf ya, aku belum bisa dengar pesan suara. Ketik aja atau pakai tombol 🙏";
 
 // Requests from the website's buttons (t.me/sirkulebot?start=uji|mitra). They go to the team chat
@@ -235,8 +266,12 @@ function onButton(data, profile, saved) {
   if (cmd === "catat") return { text: "Kolam yang mana nih? 🐟", reply_markup: pondKeyboard(profile) };
   if (Object.hasOwn(REQUESTS, cmd)) return askTeam(cmd);
   if (cmd === "lacak") return trace(kolam);
-  if (cmd === "rapor") return { text: RAPOR, reply_markup: BACK };
-  if (cmd === "foto") return { text: PHOTO, reply_markup: BACK };
+  if (cmd === "rapor") {
+    const mine = area(profile);
+    return rapor(kolam === "semua" ? "" : kolam || (mine && mine.id));
+  }
+  if (cmd === "daerah") return { text: "Rapor kecamatan mana? 📍", reply_markup: areaButtons("rapor") };
+  if (cmd === "ukur" || cmd === "foto") return UKUR;
   if (cmd === "bantuan") return { text: HELP, reply_markup: BACK };
   if (cmd === "data") {
     return {
@@ -266,9 +301,11 @@ function onButton(data, profile, saved) {
   return { text: welcome(profile), reply_markup: MENU };
 }
 
+const UNKNOWN = "Hehe, aku belum paham 😅 Coba ketik: kolam A 2 karung";
+
 // Returns the reply for an incoming message.
 function onMessage(msg, profile) {
-  if (msg.photo) return { text: PHOTO, reply_markup: MENU };
+  if (msg.photo) return { text: PHOTO, reply_markup: UKUR.reply_markup };
   if (msg.voice || msg.audio) return { text: VOICE, reply_markup: MENU };
   const text = (msg.text || "").trim();
   const command = text.startsWith("/") ? text.slice(1).split(/[\s@]/)[0].toLowerCase() : "";
@@ -276,7 +313,8 @@ function onMessage(msg, profile) {
   if (command) return onButton(command === "start" ? "menu" : command, profile);
   const p = parse(text);
   if (p) return confirm(p.kolam, p.pakan, p.tambah);
-  return { text: "Hehe, aku belum paham 😅 Coba ketik: kolam A 2 karung", reply_markup: MENU };
+  const siap = DA.jawab(text);
+  return { text: siap || UNKNOWN, reply_markup: MENU };
 }
 
 async function api(token, method, body) {
@@ -312,6 +350,44 @@ const afterSave = (values) => nextField(values) >= 0
   ? question(values)
   : { text: "Makasih ya, datamu udah kesimpan 🙌\nSekarang mau ngapain?", reply_markup: MENU };
 
+// Replies that need the internet: weather, reading a photo, free questions.
+async function reply(token, msg, profile) {
+  const text = (msg.text || "").trim();
+  if (/^\/riwayat\b/i.test(text)) return history(msg.chat.id);
+  if (/^\/?cuaca\b|\bcuaca\b|\bhujan\b/i.test(text)) {
+    const k = DA.cariKecamatan(text) || area(profile);
+    return cuaca(k && k.id);
+  }
+  if (msg.photo && AI.aktif()) return readPhoto(token, msg.photo);
+  const out = onMessage(msg, profile);
+  if (out.text === UNKNOWN && text && AI.aktif()) {
+    try {
+      const jawab = await AI.tanya(text);
+      if (jawab) return { text: jawab, reply_markup: MENU };
+    } catch (e) { console.error("ai", e.message); }
+  }
+  return out;
+}
+
+async function readPhoto(token, sizes) {
+  // Telegram sends several sizes; the biggest one under about 1280px is enough.
+  const pick = [...sizes].reverse().find((p) => Math.max(p.width, p.height) <= 1280) || sizes[0];
+  try {
+    const file = await api(token, "getFile", { file_id: pick.file_id });
+    const r = await fetch(`https://api.telegram.org/file/bot${token}/${file.result.file_path}`, { signal: AbortSignal.timeout(8000) });
+    const out = await AI.ukurFoto(Buffer.from(await r.arrayBuffer()).toString("base64"));
+    if (!out.cm) return { text: "Aku belum lihat lele dan pembandingnya dengan jelas. Foto lurus dari atas, ada KTP di samping lele ya.", reply_markup: UKUR.reply_markup };
+    const gram = DA.beratLele(out.cm);
+    return {
+      text: `📏 Panjang kira-kira ${num(out.cm, 1)} cm, berat sekitar ${num(gram, 0)} gram (${DA.ukuranPasar(gram)}).\nDibaca AI Google Gemini dari foto, jadi masih perkiraan. Timbang untuk angka pasti.`,
+      reply_markup: UKUR.reply_markup,
+    };
+  } catch (e) {
+    console.error("foto", e.message);
+    return { text: PHOTO, reply_markup: UKUR.reply_markup };
+  }
+}
+
 async function onText(token, msg) {
   if (msg.pinned_message) return; // Telegram's own "pinned a message" notice
   const chat_id = msg.chat.id;
@@ -325,8 +401,7 @@ async function onText(token, msg) {
   if (p.ok && !p.values) return startProfile(token, chat_id);
   const i = p.values ? nextField(p.values) : -1;
   if (i < 0) {
-    const reply = /^\/riwayat\b/i.test(msg.text || "") ? await history(chat_id) : onMessage(msg, p.values);
-    return api(token, "sendMessage", { chat_id, ...reply });
+    return api(token, "sendMessage", { chat_id, ...await reply(token, msg, p.values) });
   }
   const answer = (msg.text || "").startsWith("/") ? null : clean(i, msg.text);
   if (answer === null) return api(token, "sendMessage", { chat_id, ...question(p.values) });
@@ -358,7 +433,7 @@ async function onPress(token, cb) {
     const who = await loadProfile(token, chat_id);
     return show(await sendRequest(token, field, cb.from, who.values));
   }
-  const needsProfile = ["menu", "catat", "data", "ulang", "set", "lewati"].includes(cmd);
+  const needsProfile = ["menu", "catat", "data", "ulang", "set", "lewati", "rapor", "cuaca"].includes(cmd);
   const p = needsProfile ? await loadProfile(token, chat_id) : { values: null };
   if (cmd === "set" || cmd === "lewati" || cmd === "ulang") {
     if (!p.values) return startProfile(token, chat_id);
@@ -372,6 +447,10 @@ async function onPress(token, cb) {
     return show(afterSave(p.values));
   }
   if (cmd === "riwayat") return show(await history(chat_id));
+  if (cmd === "cuaca") {
+    const mine = area(p.values);
+    return show(await cuaca(field === "pilih" ? null : field || (mine && mine.id)));
+  }
   let saved = false;
   if (cmd === "ya") {
     const [, pond, feed, gain] = data.split(":");

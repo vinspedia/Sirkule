@@ -18,7 +18,7 @@
     const dead = sum(days, 'mati'), gain = sum(logs, 'tambah'), fcr = gain ? sum(logs, 'pakan') / gain : 0;
     const checked = logs.length && logs.every((e) => e.verified);
     $('rapor').innerHTML = [
-      [pc(Math.max(0, (stock - dead) / stock * 100)), `sintasan (mati ${dead} dari ${stock} ekor)`],
+      [pc(Math.max(0, (stock - dead) / stock * 100)), `ikan masih hidup (mati ${dead} dari ${stock} ekor)`],
       [fcr ? fx(fcr) : '–', 'FCR: kg pakan per kg ikan'],
       [fcr ? rp(fcr * S.ransum) : '–', 'biaya pakan per kg ikan'],
       [checked ? 'Terverifikasi' : 'Dilaporkan', `status data · pakan harian ${fx(sum(days, 'pakan'), 0)} kg`]

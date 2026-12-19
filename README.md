@@ -29,3 +29,8 @@ Tes: `node --test`.
 
 
 Permintaan dari tombol web (uji kolam, kerja sama) diteruskan ke chat di env `TEAM_CHAT_ID`. Kirim `/idku` ke bot (atau di grup tim) untuk mendapat angkanya.
+
+## Fitur cuaca, Rapor Pokdakan, QR, ukur lele, dan Kang Sule
+- `js/daerah.js` dipakai web dan bot: daftar kecamatan, cuaca Open-Meteo (tanpa key, gratis untuk non-komersial), data contoh pokdakan, rumus perkiraan berat lele, jawaban siap pakai.
+- `api/ai.js` (opsional): isi env `GEMINI_API_KEY` di Vercel lalu redeploy supaya Kang Sule menjawab bebas dan foto lele dibaca otomatis. Tanpa key, ukur lele dengan menandai titik. Model bisa diganti lewat `GEMINI_MODEL`.
+- Kelas pokdakan mengikuti Permen KP No. 28 Tahun 2024 (9–25 anggota; Pemula, Lanjut, Madya, Utama).

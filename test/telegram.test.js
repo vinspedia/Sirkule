@@ -28,7 +28,7 @@ test("button flow ends with the website FCR formula", () => {
 test("commands, photo, voice, unknown text", () => {
   assert.match(onMessage({ text: "/start" }).text, /Halo/);
   assert.match(onMessage({ text: "/rapor@SirkuleBot" }).text, /\(contoh\)/);
-  assert.match(onMessage({ photo: [{}] }).text, /belum bisa/);
+  assert.match(onMessage({ photo: [{}] }).text, /belum bisa baca ukurannya/);
   assert.match(onMessage({ voice: {} }).text, /belum bisa/);
   assert.match(onMessage({ text: "apa kabar" }).text, /belum paham/);
 });
@@ -219,4 +219,41 @@ test("website buttons reach the team chat, and never claim so when they don't", 
   assert.match(last(), /Sudah aku teruskan/);
   delete process.env.TEAM_CHAT_ID;
   delete process.env.TELEGRAM_BOT_TOKEN;
+});
+
+test("weather, Rapor Pokdakan, measuring and ready answers", () => {
+  const DA = require("../js/daerah.js");
+  assert.strictEqual(DA.cariKecamatan("Desa Waru, Parung").id, "parung");
+  assert.strictEqual(DA.cariKecamatan("Cibanteng"), null);
+  assert.deepStrictEqual([250, 251, 501, 751].map(DA.kelas), ["Pemula", "Lanjut", "Madya", "Utama"]);
+  const parung = DA.banding("parung");
+  assert.ok(parung.every((p) => p.kec === "parung") && parung[0].fcr <= parung[1].fcr);
+  assert.match(onButton("rapor", ["Asep", "Parung", "2", "500"]).text, /Kecamatan Parung/);
+  assert.match(onButton("rapor:semua", ["Asep", "Parung", "2", "500"]).text, /Semua daerah/);
+  for (const b of onButton("daerah").reply_markup.inline_keyboard.flat()) assert.ok(Buffer.byteLength(b.callback_data) <= 64);
+  assert.match(onButton("ukur").reply_markup.inline_keyboard[0][0].web_app.url, /#aplikasi\/ukur$/);
+  assert.strictEqual(Math.round(DA.beratLele(25)), 117);
+  assert.match(onMessage({ text: "berapa harganya?" }).text, /Rp10\.500/);
+  assert.deepStrictEqual(handler.readProfile("📋 Data kolam kamu\nNama: A\nKampung: Kemang\nJumlah kolam: 1\nIkan per kolam: 500"), ["A", "Kemang", "1", "500"]);
+  const w = DA.ringkasCuaca({ current: { temperature_2m: 27.2, relative_humidity_2m: 90, weather_code: 95 },
+    daily: { time: ["2026-12-19"], weather_code: [95], temperature_2m_min: [23], temperature_2m_max: [31], precipitation_probability_max: [94], precipitation_sum: [12] } });
+  assert.match(DA.teksCuaca(DA.KECAMATAN[0], w), /Hujan petir[\s\S]*Kurangi sedikit pakan/);
+});
+
+test("AI endpoint stays off without a key and limits repeated calls", async () => {
+  const AI = require("../api/ai.js");
+  delete process.env.GEMINI_API_KEY;
+  const run = async (req) => {
+    const res = { status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, end() { return this; } };
+    await AI({ headers: {}, ...req }, res);
+    return res;
+  };
+  assert.deepStrictEqual((await run({ method: "GET" })).body, { aktif: false });
+  assert.strictEqual((await run({ method: "POST", body: { mode: "chat", q: "hai" } })).code, 503);
+
+  process.env.GEMINI_API_KEY = "test";
+  global.fetch = async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"lele":true,"pembanding":true,"panjang_cm":24.96}' }] } }] }) });
+  assert.strictEqual((await run({ method: "POST", body: { mode: "ukur", image: "abc" } })).body.cm, 25);
+  assert.strictEqual([...Array(9)].map(() => AI.kebanyakan("x", 1000)).pop(), true);
+  delete process.env.GEMINI_API_KEY;
 });

@@ -522,3 +522,26 @@ table.sc{width:100%;border-collapse:collapse;margin-top:8px;font-size:.93rem}
 #p7 th,#p7 td{white-space:normal;padding:8px 4px;text-align:left}
 #dampakRows td{text-align:right;font-weight:700;color:var(--ink)}
 #dampak .btn{margin-top:10px}
+/* Area weather, Pokdakan table, QR scanner, lele measuring, Kang Sule popup */
+select{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:400 1rem var(--body)}
+.filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.filebtn:focus-within{outline:3px solid var(--pond);outline-offset:2px}
+.tips{background:var(--soft);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-weight:600}
+.cnow{font-size:1.2rem;margin:0}.hari{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.hari div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;font-size:.9rem}
+tr.saya{background:var(--soft);font-weight:700}
+.scan{margin-bottom:16px}#qrVideo{display:block;width:100%;max-width:420px;border-radius:14px;margin-top:12px;background:#000}#qrVideo[hidden]{display:none}
+#ukCanvas{display:block;max-width:100%;border-radius:14px;margin-top:12px;cursor:crosshair;touch-action:manipulation}#ukCanvas[hidden]{display:none}
+.bahan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.bahan b{font:800 1.1rem var(--display);color:var(--pond)}.bahan p{margin:8px 0 0}
+.sule-fab{position:fixed;right:16px;bottom:20px;z-index:40;border:0;border-radius:999px;min-height:52px;padding:12px 18px;font:700 .95rem var(--body);background:var(--pond);color:var(--pond-ink);box-shadow:0 8px 24px rgba(15,27,45,.35);cursor:pointer}
+.sulebox{position:fixed;right:16px;bottom:84px;z-index:40;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(15,27,45,.35);overflow:hidden}
+.sulebox[hidden]{display:none}
+.sulebox header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--pond);color:var(--pond-ink)}
+.sulebox header span{font-size:.8rem;opacity:.85}.sulebox header button{margin-left:auto;background:none;border:0;color:inherit;font-size:1.1rem;cursor:pointer;min-width:44px;min-height:36px}
+#suleLog{flex:1;min-height:150px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.sm{max-width:86%;padding:8px 12px;border-radius:14px;white-space:pre-line;font-size:.93rem}.sm.bot{align-self:flex-start;background:var(--soft)}.sm.me{align-self:flex-end;background:var(--pond);color:var(--pond-ink)}
+.sulebox .chips{display:flex;gap:6px;padding:0 12px;margin:0;flex-wrap:wrap}.sulebox .chips .chip{border:1px solid var(--line)}
+.sulebox .send{padding:10px 12px;margin:0}.sulebox .send input{min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:999px;padding:0 14px;background:var(--bg);color:var(--ink)}
+@media (max-width:700px){.sule-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px));right:12px}.sulebox{bottom:calc(146px + env(safe-area-inset-bottom,0px));right:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 180px)}.minires{margin-bottom:60px}}
+@media print{.sulebox,.sule-fab{display:none}}

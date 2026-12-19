@@ -117,7 +117,7 @@
   </div>
 
   <div class="sec" id="tentang" style="scroll-margin-top:80px"><span class="fv-tag">06 · Tim</span><h2>Tentang kami</h2>
-    <div class="visi"><svg class="ic bgf" aria-hidden="true"><use href="#i-fish"/></svg><h3>Visi</h3><p>Mitra ekonomi sirkular paling dipercaya pembudidaya ikan Bogor: limbah jadi pakan terjangkau, manfaatnya terukur.</p></div>
+    <div class="visi"><svg class="ic bgf" aria-hidden="true"><use href="#i-fish"/></svg><h3>Visi</h3><p>Jadi teman usaha yang paling dipercaya peternak ikan Bogor: limbah jadi pakan terjangkau, manfaatnya terukur.</p></div>
     <div class="about"><img src="assets/img/kolam.jpg" alt="Kolam terpal berisi lele" width="547" height="365" loading="lazy">
     <p class="lead">Kami tim mahasiswa agribisnis IPB. Kami mulai dari yang kecil: satu unit maggot dan satu kolam uji, lalu naik skala setelah terbukti.</p></div>
   </div>
@@ -137,11 +137,13 @@
 </section>
 
 <section data-page="aplikasi" hidden>
-  <div class="phead"><div class="fv-land" data-scene="pApp"></div><div><h2>Aplikasi kolam</h2><p class="lead">Isi tiga angka dari kolammu. Hasilnya langsung muncul.</p><div class="row"><a class="btn wa" id="waUji" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a></div></div><img src="assets/img/kolam.jpg" alt="Kolam terpal berisi lele" width="1200" height="750"></div>
+  <div class="phead"><div class="fv-land" data-scene="pApp"></div><div><h2>Aplikasi kolam</h2><p class="lead">Hitung pakan, catat kolam, ukur lele, dan cek cuaca. Tinggal pilih menunya.</p><div class="row"><a class="btn wa" id="waUji" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a></div></div><img src="assets/img/kolam.jpg" alt="Kolam terpal berisi lele" width="1200" height="750"></div>
   <div class="tabs" role="tablist" aria-label="Menu aplikasi">
     <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><svg class="ic"><use href="#i-calc"/></svg>Hitung hemat</button>
     <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false"><svg class="ic"><use href="#i-chat"/></svg>Catat kolam</button>
-    <button class="tab" role="tab" id="t7" aria-controls="p7" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg>Rapor Kolam</button>
+    <button class="tab" role="tab" id="t7" aria-controls="p7" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg>Rapor Pokdakan</button>
+    <button class="tab" role="tab" id="t9" aria-controls="p9" aria-selected="false">📏 Ukur lele</button>
+    <button class="tab" role="tab" id="t8" aria-controls="p8" aria-selected="false">🌤️ Cuaca</button>
     <a class="tab" href="#lacak"><svg class="ic"><use href="#i-qr"/></svg>Cek karung</a>
   </div>
 
@@ -191,17 +193,50 @@
   </section>
 
   <section class="panel" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
-    <p class="sub" style="margin-top:0">Ringkasan catatan kelompok dari tab Catat kolam, tersimpan di perangkat ini.</p>
+    <p class="sub" style="margin-top:0">Bandingkan pokdakanmu (kelompok pembudi daya ikan) dengan pokdakan lain, per kecamatan. Makin sedikit pakan untuk 1 kg ikan, makin irit.</p>
+    <div class="g2">
+      <div class="field"><label for="areaPok">Kecamatan pokdakanmu</label><select id="areaPok"></select></div>
+      <div class="field"><label for="lingkup">Bandingkan dengan</label><select id="lingkup"><option value="semua">Semua daerah</option><option value="kec">Satu kecamatan saja</option></select></div>
+      <div class="field"><label for="anggota">Jumlah anggota kelompok</label><input type="number" id="anggota" min="1" step="1" inputmode="numeric" placeholder="9 sampai 25"></div>
+    </div>
+    <p class="note" id="anggotaInfo" style="margin-top:6px" aria-live="polite"></p>
+    <div class="result" style="margin-top:12px"><h3>Perbandingan antar pokdakan</h3><div class="tw"><table><thead><tr><th>No</th><th>Pokdakan</th><th>Kecamatan</th><th>Pakan per kg ikan</th><th>Kelas</th><th>Anggota</th></tr></thead><tbody id="pokRows"></tbody></table></div>
+      <p class="note">Pokdakan bertanda (contoh) hanya gambaran cara membandingkan. Barismu muncul setelah ada catatan di tab Catat kolam.</p></div>
+    <details class="more"><summary>Aturan pokdakan singkatnya</summary><p>Menurut Peraturan Menteri Kelautan dan Perikanan No. 28 Tahun 2024, pokdakan beranggotakan 9 sampai 25 orang, punya ketua, sekretaris, dan bendahara, dibentuk lewat musyawarah dengan pendampingan penyuluh, lalu disahkan kepala desa atau lurah.</p><p>Kelasnya dinilai penyuluh: Pemula (nilai sampai 250), Lanjut (di atas 250 sampai 500), Madya (di atas 500 sampai 750), dan Utama (di atas 750). Angka pakan di tabel ini bukan penilaian resmi. <a href="https://peraturan.bpk.go.id/Details/316814/permen-kkp-no-28-tahun-2024" target="_blank" rel="noopener">Baca peraturannya</a>.</p></details>
+    <h3 style="margin-top:24px">Catatan kolam kelompokmu</h3>
     <div class="field" style="max-width:260px"><label for="tebar">Jumlah tebar (ekor)</label><input type="number" id="tebar" value="1000" min="1" step="100" inputmode="numeric"></div>
     <div class="proof" id="rapor" aria-live="polite"></div>
     <div class="result" style="margin-top:16px"><h3>Status data</h3><label class="cek"><input type="checkbox" id="penyuluh"> Saya penyuluh dan sudah mengecek di lapangan</label><div class="tw"><table><thead><tr><th>Kolam</th><th>Pakan</th><th>Ikan naik</th><th>FCR</th><th>Status</th></tr></thead><tbody id="verif"></tbody></table></div></div>
     <div class="result" id="dampak" style="margin-top:16px"><h3>Laporan dampak untuk SPPG</h3><div class="tw"><table><tbody id="dampakRows"></tbody></table></div>
       <button class="btn" type="button" id="cetak">Cetak atau simpan PDF</button></div>
   </section>
+
+  <section class="panel" id="p9" role="tabpanel" aria-labelledby="t9" hidden>
+    <p class="sub" style="margin-top:0">Taruh lele di samping kartu seukuran KTP atau penggaris, lalu foto lurus dari atas. Setelah itu tandai dua ujung kartu dan dua ujung lele.</p>
+    <div class="field" style="max-width:320px"><label for="ukRef">Panjang benda pembanding (cm)</label><input type="number" id="ukRef" value="8.56" min="1" step="0.01" inputmode="decimal"></div>
+    <div class="row">
+      <label class="btn filebtn">📷 Buka kamera<input type="file" id="ukKamera" accept="image/*" capture="environment"></label>
+      <label class="btn ghost filebtn">Pilih dari galeri<input type="file" id="ukFile" accept="image/*"></label>
+    </div>
+    <p class="tips" id="ukPetunjuk" aria-live="polite">Angka 8,56 cm adalah lebar KTP atau kartu ATM.</p>
+    <canvas id="ukCanvas" hidden aria-label="Foto lele, ketuk untuk menandai titik"></canvas>
+    <div class="row" id="ukAlat" hidden><button type="button" class="chip" id="ukUlang">Ulangi titik</button><button type="button" class="chip" id="ukAi" data-ai hidden>Baca otomatis dengan AI</button></div>
+    <p class="note" data-ai hidden>Kalau memakai AI, fotomu dikirim ke layanan Google Gemini untuk dibaca.</p>
+    <div class="result" id="ukHasil" hidden aria-live="polite" style="margin-top:12px"><div class="big" id="ukBesar"></div><p class="sub" id="ukKet"></p>
+      <details><summary>Sesuaikan dengan timbangan</summary><div class="send"><input type="number" id="ukAsli" min="1" step="1" placeholder="Berat asli ikan ini (gram)" aria-label="Berat asli ikan ini dalam gram"><button type="button" class="btn" id="ukKalibrasi">Simpan</button></div></details></div>
+  </section>
+
+  <section class="panel" id="p8" role="tabpanel" aria-labelledby="t8" hidden>
+    <div class="field" style="max-width:320px;margin-top:0"><label for="areaCuaca">Kecamatan kolammu</label><select id="areaCuaca"></select></div>
+    <div class="result" id="cuaca" aria-live="polite" style="margin-top:12px"></div>
+  </section>
 </section>
 
 <section data-page="lacak" hidden>
   <div class="phead"><div class="fv-land" data-scene="pLacak"></div><div><h2>Lacak batch pelet</h2><p class="lead">Pindai QR di karung untuk melihat asal pelet, dari sisa makanan sampai panen.</p></div><img src="assets/produk/karung-depan.jpg" alt="Karung pelet Sirkule 25 kg dengan QR batch" width="1200" height="746"></div>
+  <div class="card scan"><h3>Pindai QR karung</h3><p class="sub">Buka kamera, arahkan ke QR, dan asal pelet langsung muncul.</p>
+    <div class="row" style="margin-top:0"><button type="button" class="btn" id="qrStart">📷 Buka kamera</button><button type="button" class="btn ghost" id="qrStop" hidden>Tutup kamera</button><label class="btn ghost filebtn">Pilih foto QR<input type="file" id="qrFile" accept="image/*"></label></div>
+    <video id="qrVideo" hidden muted playsinline></video><p class="sub" id="qrMsg" aria-live="polite" style="margin:10px 0 0"></p></div>
   <div class="tsum card" id="tSum">
     <div class="tsum-txt"><h3 id="tSumH"></h3><p id="tSumP"></p>
       <div class="row" style="margin-top:12px"><a class="btn sun" id="waLacak" href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a><a class="btn ghost" href="#lacak/jalur" id="tJalur">Lihat bagaimana produk kami sampai padamu</a></div></div>
@@ -221,7 +256,7 @@
   <h2 class="sec" id="jalur" style="scroll-margin-top:80px">Jalur lengkap</h2>
   <div class="proof timpact" id="tImpact" aria-label="Dampak batch ini"></div>
   <ol class="trace" id="trace"></ol>
-  <details class="more"><summary>Aturan pencatatan</summary><p>Setiap ID merujuk ke tahap sebelumnya. Setiap catatan punya waktu dan pencatat. Data yang belum diperiksa berstatus Menunggu verifikasi. QR hanya menampilkan data yang aman dibagikan; nama mitra ada di tampilan tim.</p></details>
+  <details class="more"><summary>Aturan pencatatan</summary><p>Setiap kode tersambung ke tahap sebelumnya, lengkap dengan waktu dan siapa yang mencatat. Data yang belum diperiksa berstatus Menunggu verifikasi. QR hanya menampilkan data yang aman dibagikan; nama mitra ada di tampilan tim.</p></details>
 </section>
 
 <section data-page="produk" hidden>
@@ -255,14 +290,34 @@
     <div><b>50 · 30 · 20</b><span>dedak · tepung maggot · bahan lain (%)</span></div>
     <div><b>QR batch</b><span>di setiap kemasan</span></div>
   </div>
+
+  <h2 class="sec" id="spesifikasi">Isi dan spesifikasi pelet</h2>
+  <p class="lead" style="margin-top:6px">Angka 50 · 30 · 20 artinya dari setiap 100 kg bahan ada 50 kg dedak, 30 kg tepung maggot, dan 20 kg bahan lain.</p>
+  <div class="bahan">
+    <div class="card"><b>50% dedak padi</b><p>Kulit ari sisa penggilingan padi, dibeli dari sekitar Bogor. Ini sumber tenaga utama, sekaligus yang membuat pelet punya isi dan harganya tetap terjangkau. Dedak harus kering, tidak apek, dan diayak dulu supaya sekamnya tidak banyak.</p></div>
+    <div class="card"><b>30% tepung maggot BSF</b><p>Maggot (belatung lalat tentara hitam) dibesarkan dengan sisa makanan yang sudah dipilah, lalu dikeringkan dan digiling. Maggot menyumbang protein dan lemak yang dibutuhkan lele untuk tumbuh, serta aromanya disukai ikan.</p></div>
+    <div class="card"><b>20% bahan lain</b><p>Tapioka sebagai perekat supaya pelet tidak gampang hancur di air, bahan sumber protein tambahan seperti bungkil, jagung, serta mineral dan vitamin (premix) untuk melengkapi gizi. Susunan pastinya masih disesuaikan dengan hasil uji lab.</p></div>
+  </div>
+  <div class="result" style="margin-top:16px"><h3>Spesifikasi</h3><div class="tw"><table><tbody>
+    <tr><th scope="row">Bentuk</th><td>Butiran pelet kering, diameter 3 mm, panjang 5–8 mm</td></tr>
+    <tr><th scope="row">Cocok untuk</th><td>Lele yang sudah bisa makan pelet 3 mm (masa pembesaran)</td></tr>
+    <tr><th scope="row">Perkiraan protein</th><td>Sekitar 19–21%</td></tr>
+    <tr><th scope="row">Perkiraan lemak</th><td>Sekitar 9–12%</td></tr>
+    <tr><th scope="row">Target kadar air</th><td>Paling banyak 12%, supaya tidak cepat berjamur</td></tr>
+    <tr><th scope="row">Target kadar abu</th><td>Paling banyak 12%</td></tr>
+    <tr><th scope="row">Kemasan</th><td>Karung 25 kg dan pouch 1 kg, masing-masing dengan QR batch</td></tr>
+    <tr><th scope="row">Cara pakai</th><td>Campur sekitar 25% Sirkule dengan 75% pakan pabrik</td></tr>
+    <tr><th scope="row">Cara simpan</th><td>Di tempat kering dan teduh, beri alas, tutup rapat setelah dibuka</td></tr>
+  </tbody></table></div>
+  <p class="note">Pelet ini pendamping, bukan pengganti penuh pakan pabrik, karena proteinnya lebih rendah. Angka gizi masih perkiraan hitungan bahan; hasil uji lab (acuan SNI 01-4087-2006) dan izin pakan sedang diproses.</p></div>
   
 </section>
 
 <section data-page="bisnis" hidden>
   <div class="phead"><div class="fv-land" data-scene="pBisnis"></div><div><h2>Model bisnis</h2><p class="lead">Dari sisa dapur, jadi pelet, kembali ke meja makan.</p></div></div>
   <div>
-  <nav class="jump" aria-label="Di halaman ini"><a href="#bisnis/keuangan">Keuangan</a><a href="#bisnis/gerbang">Gerbang pembuktian</a><a href="#bisnis/alat">Hitungan tim</a></nav>
-  <p class="lead">Klik blok untuk melihat buktinya di situs ini.</p>
+  <nav class="jump" aria-label="Di halaman ini"><a href="#bisnis/keuangan">Keuangan</a><a href="#bisnis/gerbang">Target yang harus lolos</a><a href="#bisnis/alat">Hitungan tim</a></nav>
+  <p class="lead">Klik salah satu kotak untuk lihat penjelasannya.</p>
   <p class="sub" id="bmcSum" style="margin-top:10px"></p></div>
   <div class="bmc" id="bmc"></div>
   <h2 class="sec" id="keuangan" style="scroll-margin-top:80px">Kelayakan keuangan</h2>
@@ -292,18 +347,18 @@
   <h2 class="sec">Tahap produk</h2>
   <div class="stages">
     <div><h3>A. Maggot, kasgot, layanan limbah</h3><p>Dimulai dari yang paling ringan dan paling cepat terbukti.</p></div>
-    <div><h3>B. Pelet pendamping</h3><p>Dicampur dengan pelet pabrik, menggantikan sekitar 25% ransum.</p></div>
+    <div><h3>B. Pelet pendamping</h3><p>Dicampur dengan pelet pabrik, menggantikan sekitar seperempat pakan.</p></div>
     <div><h3>C. Pelet penuh</h3><p>Hanya jika biaya maggot dan hasil lab mengizinkan.</p></div></div>
   <h2 class="sec" style="scroll-margin-top:80px" id="gerbang">Kami buktikan dulu, baru berjanji</h2>
   <ol class="gates">
     <li><span class="w">Minggu 6</span><span>Biaya maggot kering buatan sendiri tidak lebih dari ±Rp9.950/kg.</span></li>
-    <li><span class="w">Minggu 10</span><span>Hasil lab proksimat sesuai target dan jalur izin pakan jelas.</span></li>
+    <li><span class="w">Minggu 10</span><span>Kandungan gizi di hasil lab sesuai target, dan cara mengurus izin pakan sudah jelas.</span></li>
     <li><span class="w">Minggu 16</span><span>Pakan per kg ikan dan pertumbuhan di kolam uji sama atau lebih baik dari kolam pelet pabrik.</span></li>
     <li><span class="w">Minggu 24</span><span>Minimal satu kelompok pembudidaya sudah membayar dan satu mitra limbah memberi surat minat.</span></li></ol>
   <div class="row"><a class="btn sun" id="waMitra" href="https://t.me/sirkulebot?start=mitra" target="_blank" rel="noopener">Ajak kerja sama</a></div>
 
   <h2 class="sec" id="alat" style="scroll-margin-top:80px">Hitungan tim</h2>
-  <p class="lead" style="margin-top:6px">Alat internal untuk menguji asumsi usaha.</p>
+  <p class="lead" style="margin-top:6px">Hitungan untuk tim: coba ubah angkanya dan lihat apakah usaha masih jalan.</p>
   <div class="tabs" role="tablist" aria-label="Hitungan tim" style="margin-top:16px">
     <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="true"><svg class="ic"><use href="#i-pellet"/></svg>Biaya pelet</button>
     <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false"><svg class="ic"><use href="#i-loop"/></svg>Skala usaha</button>
@@ -313,7 +368,7 @@
   <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2">
     <div class="split"><div>
       <div class="field"><label for="mag">Maggot kering dalam pelet: <span class="val" id="magV">30%</span></label><input type="range" id="mag" min="0" max="50" value="30"></div>
-      <div class="field"><label for="rend">Rendemen larva segar per kg limbah: <span class="val" id="rendV">12%</span></label><input type="range" id="rend" min="6" max="20" step="0.5" value="12.5"></div>
+      <div class="field"><label for="rend">Hasil larva segar per kg sisa makanan: <span class="val" id="rendV">12%</span></label><input type="range" id="rend" min="6" max="20" step="0.5" value="12.5"></div>
       <div class="field"><label for="hjual">Harga jual pelet (Rp/kg)</label><input type="number" id="hjual" value="10500" min="0" step="100" inputmode="numeric"></div>
       <details><summary>Ubah harga bahan dan biaya</summary><div class="g2">
         <div><label for="dedak">Dedak (Rp/kg)</label><input type="number" id="dedak" value="5500" min="0" step="100" inputmode="numeric"></div>
@@ -336,11 +391,11 @@
     <ol class="loop" id="loop"></ol>
     <div class="back"><svg class="ic"><use href="#i-loop"/></svg>Sisa makanan warung dan SPPG kembali jadi limbah di langkah 1</div>
     <div class="side" id="kas"></div>
-    <details class="more"><summary>Asumsi</summary><p>Rendemen dan porsi maggot ikut tab Biaya pelet. 22 pokdakan adalah target 2029; mulainya dari satu unit BSF dan satu uji kolam. Per pokdakan ±11,6 ton pelet/tahun, 300 hari operasi, 0,7 ton limbah/hari per SPPG.</p></details>
+    <details class="more"><summary>Dasar hitungan</summary><p>Hasil larva dan porsi maggot ikut tab Biaya pelet. 22 pokdakan adalah target 2029; mulainya dari satu unit BSF dan satu uji kolam. Per pokdakan ±11,6 ton pelet/tahun, 300 hari operasi, 0,7 ton limbah/hari per SPPG.</p></details>
   </section>
   <section class="panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
     <ol class="flow" style="margin-top:0" aria-label="Alur pembukuan otomatis"><li style="--i:0">Mitra kirim pesan Telegram</li><li style="--i:1">Bot membaca angka</li><li style="--i:2">Mitra balas YA</li><li style="--i:3">Masuk buku otomatis</li></ol>
-    <div class="result" style="margin-top:16px"><h3>Ringkasan per mitra</h3><div class="tw"><table><thead><tr><th>Mitra</th><th>Catatan</th><th>Pakan per kg ikan</th><th>Vs pelet pabrik saja</th></tr></thead><tbody id="sum"></tbody></table></div></div>
+    <div class="result" style="margin-top:16px"><h3>Ringkasan per mitra</h3><div class="tw"><table><thead><tr><th>Mitra</th><th>Catatan</th><th>Pakan per kg ikan</th><th>Dibanding pakan pabrik saja</th></tr></thead><tbody id="sum"></tbody></table></div></div>
     <div class="result" style="margin-top:12px"><h3>Buku catatan</h3><div class="tw"><table><thead><tr><th>Waktu</th><th>Mitra</th><th>Kolam</th><th>Pakan</th><th>Naik</th><th>Pakan/kg ikan</th><th>Rp/kg ikan</th></tr></thead><tbody id="ledger"></tbody></table></div>
       <div class="row"><button class="btn" id="copy">Salin ke spreadsheet</button></div></div>
   </section>
@@ -366,13 +421,23 @@
   <div><b>Hubungi kami</b><a href="https://t.me/sirkulebot" target="_blank" rel="noopener">Chat Kang Sule</a><a href="https://t.me/sirkulebot?start=uji" target="_blank" rel="noopener">Minta uji kolam gratis</a><a href="https://t.me/sirkulebot?start=mitra" target="_blank" rel="noopener">Ajak kerja sama</a></div>
 </footer>
 </div>
+
+<button type="button" class="sule-fab" id="suleFab" aria-expanded="false" aria-controls="sulePanel"><span aria-hidden="true">🐟</span> Tanya Kang Sule</button>
+<aside class="sulebox" id="sulePanel" aria-label="Asisten Kang Sule" hidden>
+  <header><b>Kang Sule</b><span data-ai hidden>AI Google Gemini</span><span>teman ngurus kolam</span><button type="button" id="suleClose" aria-label="Tutup">✕</button></header>
+  <div id="suleLog" role="log" aria-live="polite"></div>
+  <div class="chips"><button type="button" class="chip" data-sule="Berapa harganya?">Harga</button><button type="button" class="chip" data-sule="Bagaimana cara campurnya?">Cara campur</button><button type="button" class="chip" data-sule="Cuaca hari ini">Cuaca</button><button type="button" class="chip" data-sule="Cara ukur lele">Ukur lele</button></div>
+  <form id="suleForm" class="send"><input type="text" id="suleInput" maxlength="400" placeholder="Ketik pertanyaanmu" aria-label="Pertanyaan untuk Kang Sule"><button type="submit" class="btn">Kirim</button></form>
+</aside>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <script src="js/data.js" defer></script>
+<script src="js/daerah.js" defer></script>
 <script src="js/lacak.js" defer></script>
 <script src="js/produk3d.js" defer></script>
 <script src="js/bisnis.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="js/rapor.js" defer></script>
+<script src="js/fitur.js" defer></script>
 <script src="js/scene.js" defer></script>
 </body>
 </html>
