@@ -128,7 +128,7 @@ tr.total td{font-weight:700;border-bottom:2px solid var(--ink)}
 @media (max-width:700px){.hb{grid-template-columns:110px 1fr 46px;font-size:.82rem}.gates li{grid-template-columns:1fr;gap:2px}}
 footer{margin-top:40px;font-size:.8rem;color:var(--muted)}
 
-:root{--sun:#FFC21A;--sun-ink:#2B2000;--amber:#F5A700;--leaf:#8CC63F;--leaf-ink:#0F1B2D;--good:#1B3F94;--navy:#132C68;--wm:#1B3F94;--wa-top:#008069;--wa-bg:#EFEAE2;--wa-me:#D9FDD3;--wa-bot:#fff;--wa-ink:#111B21;--wa-in:#fff;--pondimg:url(../assets/img/kolam.jpg)}
+:root{--sun:#FFC21A;--sun-ink:#2B2000;--amber:#F5A700;--leaf:#8CC63F;--leaf-ink:#0F1B2D;--good:#1B3F94;--navy:#132C68;--wm:#1B3F94;--wa-top:#517DA2;--wa-bg:#D7E3EE;--wa-me:#EEFFDE;--wa-bot:#fff;--wa-ink:#111B21;--wa-in:#fff;--pondimg:url(../assets/img/kolam.jpg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sun:#FFC21A;--sun-ink:#2B2000;--good:#3B8BEB;--navy:#A7CBF6;--wm:#fff;--wa-top:#1F2C34;--wa-bg:#0B141A;--wa-me:#005C4B;--wa-bot:#202C33;--wa-ink:#E9EDEF;--wa-in:#2A3942}}
 :root[data-theme="dark"]{--sun:#FFC21A;--sun-ink:#2B2000;--good:#3B8BEB;--navy:#A7CBF6;--wm:#fff;--wa-top:#1F2C34;--wa-bg:#0B141A;--wa-me:#005C4B;--wa-bot:#202C33;--wa-ink:#E9EDEF;--wa-in:#2A3942}
 .brand{gap:10px}.brand .lg{height:38px;display:block;flex:none}.brand .lg img{height:38px;width:auto;display:block}.brand .wm{display:flex;flex-direction:column;line-height:1}.brand .wm b{font:800 1.5rem/1 "League Spartan","Figtree",system-ui,sans-serif;letter-spacing:-.01em;color:var(--wm)}.brand .wm b i{font-style:normal;color:var(--amber)}.brand .wm small{margin-top:3px;font:600 .62rem/1.1 var(--body);letter-spacing:.02em;color:var(--muted);white-space:nowrap}
@@ -152,7 +152,7 @@ footer{margin-top:40px;font-size:.8rem;color:var(--muted)}
 .phone .send{margin:0;padding:6px 8px 10px;background:var(--wa-bg);align-items:center;gap:6px}
 .phone .inp{flex:1;display:flex;align-items:center;gap:8px;background:var(--wa-in);border-radius:999px;padding:0 14px;min-height:46px;color:#667781;box-shadow:0 1px 1px rgba(0,0,0,.1)}
 .phone .inp input[type=text]{flex:1;width:auto;border:0;background:transparent;margin:0;padding:0;min-height:0;color:var(--wa-ink);font:inherit;border-radius:0}
-.phone .send .btn{width:46px;height:46px;min-height:46px;padding:0;justify-content:center;background:#00A884;color:#fff;border-radius:50%;box-shadow:none}
+.phone .send .btn{width:46px;height:46px;min-height:46px;padding:0;justify-content:center;background:#229ED9;color:#fff;border-radius:50%;box-shadow:none}
 .pondph{height:210px;border-radius:44px 12px 44px 12px;background:var(--pondimg) center 45%/cover;position:relative;margin:16px 0;box-shadow:var(--shadow)}.pondph span{position:absolute;left:14px;bottom:12px;background:rgba(10,24,64,.85);color:#fff;border-radius:16px 16px 16px 4px;padding:6px 12px;font-size:.85rem}
 .loop{gap:12px;align-items:start;margin-top:26px}.loop li{border:0;padding:14px 12px 16px;color:#0F1B2D}.loop li::before{background:var(--navy);color:#fff}
 .loop li:nth-child(1){background:#FFDD81;border-radius:32px 8px 32px 8px}.loop li:nth-child(2){background:#CEE2FA;border-radius:8px 32px 8px 32px;margin-top:20px}.loop li:nth-child(3){background:#FFEDBA;border-radius:32px 8px 32px 8px}.loop li:nth-child(4){background:var(--pond);color:var(--pond-ink);border-radius:8px 32px 8px 32px;margin-top:20px}.loop li:nth-child(5){background:#A7CBF6;border-radius:32px 8px 32px 8px}

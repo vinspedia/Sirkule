@@ -185,3 +185,38 @@ test("says saved only when Supabase accepts the row", async () => {
   delete process.env.SUPABASE_URL;
   delete process.env.SUPABASE_SECRET_KEY;
 });
+
+test("website buttons reach the team chat, and never claim so when they don't", async () => {
+  process.env.TELEGRAM_BOT_TOKEN = "test-token";
+  let calls = [];
+  global.fetch = async (url, opt) => {
+    const method = url.split("/").pop(), body = JSON.parse(opt.body);
+    calls.push({ method, ...body });
+    return { json: async () => ({ ok: true, result: {} }) };
+  };
+  const headers = { "x-telegram-bot-api-secret-token": secretFor("test-token") };
+  const res = { status() { return this; }, end() { return this; }, json() { return this; } };
+  const run = (body) => { calls = []; return handler({ method: "POST", headers, query: {}, body }, res); };
+  const msg = (text) => ({ message: { message_id: 1, chat: { id: 5 }, text } });
+  const press = (from) => ({ callback_query: { id: "1", data: "kirim:uji", from, message: { message_id: 7, chat: { id: 5 } } } });
+  const last = () => calls[calls.length - 1].text;
+
+  await run(msg("/start uji"));
+  assert.match(last(), /uji kolam gratis/);
+  assert.strictEqual(calls.length, 1);
+  await run(msg("/idku"));
+  assert.match(last(), /ID chat ini: 5/);
+
+  delete process.env.TEAM_CHAT_ID;
+  await run(press({ first_name: "Asep", username: "asep" }));
+  assert.match(last(), /belum bisa aku teruskan/);
+  process.env.TEAM_CHAT_ID = "-100";
+  await run(press({ first_name: "Asep" }));
+  assert.match(last(), /username/);
+  assert.ok(!calls.some((c) => c.chat_id === "-100"));
+  await run(press({ first_name: "Asep", username: "asep" }));
+  assert.match(calls.find((c) => c.chat_id === "-100").text, /@asep/);
+  assert.match(last(), /Sudah aku teruskan/);
+  delete process.env.TEAM_CHAT_ID;
+  delete process.env.TELEGRAM_BOT_TOKEN;
+});

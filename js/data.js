@@ -2,9 +2,6 @@
 // (Aplikasi calculators, Lacak demo batch, Model bisnis, Tanya jawab) follows.
 // All values are proposal/model assumptions, not field results.
 window.SIRKULE = {
-  // Team WhatsApp number for "Minta uji kolam gratis" (format 62xxxxxxxxxx). Empty = WhatsApp asks the user to pick a contact.
-  waNumber: "",
-
   // Default values of the Hitung inputs (keys = input element ids).
   inputs: {
     pabrik: 12000,   // factory pellet price, Rp/kg

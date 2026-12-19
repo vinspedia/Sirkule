@@ -75,16 +75,10 @@ function show(t){sib(t).forEach(x=>{const on=x===t;x.setAttribute("aria-selected
 tabs.forEach(t=>{t.addEventListener("click",()=>show(t));t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const v=sib(t),j=v.indexOf(t),n=v[(j+(e.key==="ArrowRight"?1:v.length-1))%v.length];n.focus();show(n)}})});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let sampleFn=null,coll=null,pending=null;const entries=[];
-// Team number: the field in Pembukuan wins, else js/data.js. Without a number wa.me lets the user pick a contact.
-const waNum=()=>($("wa").value||D.waNumber||"").replace(/\D/g,"");
-const waLink=t=>"https://wa.me/"+waNum()+"?text="+encodeURIComponent(t);
-function updateWA(){
-  const nm=$("nama").value.trim(),who=nm?"kami dari "+nm:"kami pembudidaya lele";
-  $("waUji").href=waLink("Halo Sirkule, "+who+" ingin ikut uji kolam gratis pelet pendamping.");
-  $("waHero").href=$("waUji").href;$("waLacak").href=$("waUji").href;
-  $("waMitra").href=waLink("Halo Sirkule, saya tertarik bermitra (pemasok limbah, pokdakan, atau pendamping).");
+// The recap is shared through Telegram; the other contact buttons are plain links to Kang Sule.
+function updateRekap(){
   const rows=entries.filter(e=>(e.mitra||"")===$("nama").value.trim()).slice(0,5).map(e=>"Kolam "+e.kolam+": pakan "+e.pakan+" kg, ikan naik "+e.tambah+" kg, "+fx(e.fcr)+" kg pakan per kg ikan");
-  $("waRekap").href=waLink("Rekap catatan kolam – "+$("nama").value+"\n"+(rows.join("\n")||"(belum ada catatan)"));
+  $("waRekap").href="https://t.me/share/url?url="+encodeURIComponent("https://sirkule.vercel.app")+"&text="+encodeURIComponent("Rekap catatan kolam – "+$("nama").value+"\n"+(rows.join("\n")||"(belum ada catatan)"));
 }
 function bubble(t,who){const d=document.createElement("div");d.className="b "+who;d.textContent=t;const tm=document.createElement("span");tm.className="tm";tm.innerHTML=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":")+(who==="me"?'<svg class="tk" viewBox="0 0 16 11" width="16" height="11"><path d="M1 6l3 3 6-8M6 9l1 .5 7-9" fill="none" stroke="#53BDEB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':"");d.appendChild(tm);$("chat").appendChild(d);$("chat").scrollTop=1e9;return d}
 const dt=t=>new Date(t).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
@@ -94,7 +88,7 @@ function renderLog(){
   $("ledger").innerHTML=entries.map(e=>"<tr><td>"+dt(e.t)+"</td><td>"+nm(e)+"</td><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='7'>Belum ada catatan. Kirim dari Aplikasi > Catat kolam, atau ketik di sana.</td></tr>";
   const by={};entries.forEach(e=>{const m=nm(e),v=by[m]||(by[m]={n:0,p:0,k:0});v.n++;v.p+=+e.pakan;v.k+=+e.tambah});
   $("sum").innerHTML=Object.entries(by).map(([m,v])=>{const f=v.p/v.k,sel=S.bk-f*S.ransum;return "<tr><td>"+m+"</td><td>"+v.n+"</td><td>"+fx(f)+"</td><td style='color:var(--"+(sel>=0?"good":"bad")+")'>"+(sel>=0?"Hemat ":"Rugi ")+rp(Math.abs(sel))+"</td></tr>"}).join("")||"<tr><td colspan='4'>Belum ada data.</td></tr>";
-  updateWA();
+  updateRekap();
 }
 function localParse(t){
   const n=m=>m?parseFloat(m[1].replace(",",".")):0;

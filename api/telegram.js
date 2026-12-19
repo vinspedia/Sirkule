@@ -168,6 +168,7 @@ const MENU = keyboard([
   [btn("📝 Catat pakan", "catat")],
   [btn("🧾 Riwayat", "riwayat"), btn("🔎 Lacak pakan", "lacak")],
   [btn("📊 Rapor tetangga", "rapor"), btn("📋 Data kolam", "data")],
+  [btn("🐟 Minta uji kolam gratis", "uji")],
   [btn("📷 Foto lele", "foto"), btn("❓ Bantuan", "bantuan")],
   [{ text: "Buka web Sirkule", url: SITE }],
 ]);
@@ -199,6 +200,29 @@ const PHOTO = "📷 Wah, nimbang lele dari foto aku belum bisa, masih disiapin.\
   "Sementara timbang manual dulu, lalu ketik: kolam A pakan 120 kg ikan naik 100 kg";
 const VOICE = "🎙️ Maaf ya, aku belum bisa dengar pesan suara. Ketik aja atau pakai tombol 🙏";
 
+// Requests from the website's buttons (t.me/sirkulebot?start=uji|mitra). They go to the team chat
+// named in TEAM_CHAT_ID (send /idku in that chat to get the number).
+const REQUESTS = { uji: "uji kolam gratis", mitra: "kerja sama" };
+
+const askTeam = (kind) => ({
+  text: `Mau ajukan ${REQUESTS[kind]}? 🙌\nAku kirim nama Telegram dan data kolammu ke tim Sirkule.`,
+  reply_markup: keyboard([[btn("📨 Kirim ke tim", "kirim:" + kind)], [btn("⬅️ Batal", "menu")]]),
+});
+
+async function sendRequest(token, kind, from = {}, profile) {
+  if (!from.username) {
+    return { text: "Tim butuh username Telegram untuk membalasmu. Buat dulu di Pengaturan Telegram, lalu tekan tombol web lagi ya.", reply_markup: BACK };
+  }
+  const team = process.env.TEAM_CHAT_ID;
+  const sent = team && await api(token, "sendMessage", {
+    chat_id: team,
+    text: `📥 Permintaan ${REQUESTS[kind]}\nDari: ${from.first_name || ""} (@${from.username})` + (profile ? "\n\n" + profileText(profile) : ""),
+  });
+  return sent && sent.ok
+    ? { text: "✅ Sudah aku teruskan ke tim. Nanti dibalas lewat Telegram ya.", reply_markup: BACK }
+    : { text: "⚠️ Permintaanmu belum bisa aku teruskan. Coba lagi nanti ya.", reply_markup: BACK };
+}
+
 const confirm = (kolam, pakan, tambah) => ({
   text: `Kolam ${kolam}: pakan ${num(pakan)} kg` + (tambah ? `, ikan tambah berat ${num(tambah)} kg` : "") + ".\nUdah bener?",
   reply_markup: keyboard([[btn("✅ Ya", `ya:${kolam}:${pakan}:${tambah || 0}`), btn("✏️ Ulangi", "catat")]]),
@@ -209,6 +233,7 @@ function onButton(data, profile, saved) {
   const [cmd, kolam, a, b] = String(data || "").split(":");
   const pakan = Number(a), tambah = Number(b);
   if (cmd === "catat") return { text: "Kolam yang mana nih? 🐟", reply_markup: pondKeyboard(profile) };
+  if (Object.hasOwn(REQUESTS, cmd)) return askTeam(cmd);
   if (cmd === "lacak") return trace(kolam);
   if (cmd === "rapor") return { text: RAPOR, reply_markup: BACK };
   if (cmd === "foto") return { text: PHOTO, reply_markup: BACK };
@@ -290,6 +315,12 @@ const afterSave = (values) => nextField(values) >= 0
 async function onText(token, msg) {
   if (msg.pinned_message) return; // Telegram's own "pinned a message" notice
   const chat_id = msg.chat.id;
+  // Before the pond questions, so a website button isn't swallowed by onboarding.
+  const [first = "", payload] = (msg.text || "").trim().split(/\s+/);
+  const command = first.toLowerCase().split("@")[0];
+  if (command === "/idku") return api(token, "sendMessage", { chat_id, text: "ID chat ini: " + chat_id });
+  const kind = command === "/start" ? payload : command.slice(1);
+  if (Object.hasOwn(REQUESTS, kind)) return api(token, "sendMessage", { chat_id, ...askTeam(kind) });
   const p = await loadProfile(token, chat_id);
   if (p.ok && !p.values) return startProfile(token, chat_id);
   const i = p.values ? nextField(p.values) : -1;
@@ -323,6 +354,10 @@ async function onPress(token, cb) {
   const show = fresh ? send : rewrite;
 
   const [cmd, field, value] = data.split(":");
+  if (cmd === "kirim" && Object.hasOwn(REQUESTS, field)) {
+    const who = await loadProfile(token, chat_id);
+    return show(await sendRequest(token, field, cb.from, who.values));
+  }
   const needsProfile = ["menu", "catat", "data", "ulang", "set", "lewati"].includes(cmd);
   const p = needsProfile ? await loadProfile(token, chat_id) : { values: null };
   if (cmd === "set" || cmd === "lewati" || cmd === "ulang") {

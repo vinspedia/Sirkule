@@ -5,7 +5,7 @@ Situs statis untuk Sirkule: pelet pendamping lele dari maggot BSF dan dedak loka
 ## Struktur
 - `index.html`: 6 halaman dengan routing hash (`#beranda`, `#aplikasi`, `#lacak`, `#lacak/<ID>`, `#produk`, `#bisnis`, `#tentang`)
 - `css/style.css`: semua gaya halaman
-- `js/app.js`: kalkulator, catatan WhatsApp simulasi, Tanya AI, routing
+- `js/app.js`: kalkulator, chat catat pakan, Tanya AI, routing
 - `js/lacak.js`: demo traceability batch (data fiktif) dan QR
 - `js/produk3d.js`: tampilan 3D karung, pouch, dan pelet (three.js r128, dimuat saat perlu), dipakai di Beranda dan Produk; `js/logo-data.js` logo untuk label 3D
 - `js/data.js`: satu sumber semua angka asumsi dan model keuangan
@@ -26,3 +26,6 @@ Buka `index.html` di browser, atau sajikan folder ini lewat hosting statis (Verc
 2. Redeploy, lalu buka `https://sirkule.vercel.app/api/telegram?setup=1` sekali.
 
 Tes: `node --test`.
+
+
+Permintaan dari tombol web (uji kolam, kerja sama) diteruskan ke chat di env `TEAM_CHAT_ID`. Kirim `/idku` ke bot (atau di grup tim) untuk mendapat angkanya.
