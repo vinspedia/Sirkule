@@ -14,7 +14,7 @@ function sa() {
     return j.client_email && j.private_key && j.project_id ? j : null;
   } catch { return null; }
 }
-const MODELS = () => process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : sa() ? ["gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash"] : ["gemini-flash-latest"];
+const MODELS = () => process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : sa() ? ["gemini-2.5-flash", "gemini-flash-latest", "gemini-3-flash"] : ["gemini-2.5-flash", "gemini-flash-latest"];
 let modelOk = null;
 const LOKASI = ["global", "us-central1"];
 const aktif = () => !!(sa() || process.env.GEMINI_API_KEY);
@@ -60,9 +60,9 @@ async function gemini(parts, json) {
       headers: { "content-type": "application/json", ...auth },
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
-        generationConfig: json ? { responseMimeType: "application/json" } : {},
+        generationConfig: { ...(json ? { responseMimeType: "application/json" } : {}), ...(m.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
       }),
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(30000),
     });
     if (r.status === 404 && list.length > 1) { last = m; console.error("gemini 404", m, loc, (await r.text()).slice(0, 400)); continue; }
     if (!r.ok) { console.error("gemini", r.status, m, (await r.text()).slice(0, 200)); throw new Error("ai"); }
