@@ -258,11 +258,31 @@
       return;
     }
     if (!aiAktif) return bubbleSule(siap || 'Hmm, yang itu aku belum bisa jawab. Coba tanya soal harga, cara campur, cuaca, ukur lele, atau pokdakan. Atau chat tim lewat Telegram @sirkulebot.', 'bot');
-    const d = bubbleSule('Sebentar ya…', 'bot');
-    try { d.textContent = (await ai({ mode: 'chat', q })).jawab || siap || 'Maaf, aku belum tahu jawabannya.'; }
-    catch (e) { d.textContent = siap || e.message; }
+    const d = bubbleSule('', 'bot');
+    d.classList.add('ngetik'); d.setAttribute('aria-label', 'Kang Sule sedang mengetik'); d.innerHTML = '<i></i><i></i><i></i>';
+    try { const j = (await ai({ mode: 'chat', q })).jawab; d.classList.remove('ngetik'); d.textContent = j || siap || 'Maaf, aku belum tahu jawabannya.'; }
+    catch (e) { d.classList.remove('ngetik'); d.textContent = siap || e.message; }
     log.scrollTop = log.scrollHeight;
   }
+  // Pertanyaan cepat menyesuaikan halaman yang sedang dibuka.
+  const CEPAT = {
+    beranda: [['Apa itu Sirkule?', 'Apa itu Sirkule?'], ['Harga', 'Berapa harganya?'], ['Cara campur', 'Bagaimana cara campurnya?'], ['Cuaca', 'Cuaca hari ini']],
+    produk: [['Komposisi', 'Apa saja komposisi pelet Sirkule?'], ['Cara campur', 'Bagaimana cara campurnya?'], ['Harga', 'Berapa harganya?'], ['Ukuran kemasan', 'Ada kemasan ukuran berapa saja?']],
+    lacak: [['Cara lacak', 'Bagaimana cara melacak batch pelet?'], ['Isi QR', 'Apa isi informasi di QR kemasan?'], ['Asal bahan', 'Dari mana asal bahan pelet Sirkule?']],
+    aplikasi: [['Ukur lele', 'Bagaimana cara mengukur lele pakai kamera?'], ['Cuaca', 'Cuaca hari ini'], ['Hitung pakan', 'Bagaimana cara menghitung efisiensi pakan?'], ['Pokdakan', 'Apa itu Rapor Pokdakan?']],
+    bisnis: [['Modal awal', 'Berapa kebutuhan modal awal?'], ['Target pasar', 'Siapa target pasar Sirkule?'], ['Margin', 'Berapa margin Sirkule?']]
+  };
+  const chips = panel.querySelector('.chips');
+  const isiChip = (pg) => {
+    chips.replaceChildren(...(CEPAT[pg] || CEPAT.beranda).map(([t, q]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = t;
+      b.addEventListener('click', () => kirim(q));
+      return b;
+    }));
+  };
+  isiChip((location.hash.slice(1).split('/')[0]) || 'beranda');
+  document.addEventListener('sirkule:page', (e) => isiChip(e.detail.page));
   fab.addEventListener('click', () => buka(panel.hidden));
   $('suleClose').addEventListener('click', () => { buka(false); fab.focus(); });
   panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { buka(false); fab.focus(); } });

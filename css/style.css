@@ -559,3 +559,10 @@ html:not([data-role="admin"]) [data-admin]{display:none!important}
 .card{transition:transform .2s var(--ease),box-shadow .2s}
 @media (hover:hover){.anim a.card:hover,.anim button.card:hover,.anim .card[data-go]:hover{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}}
+
+/* Kang Sule: indikator mengetik */
+.sm.ngetik{display:inline-flex;gap:5px;align-items:center;padding:12px 14px}
+.sm.ngetik i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.35;animation:ngetik 1s ease-in-out infinite}
+.sm.ngetik i:nth-child(2){animation-delay:.15s}.sm.ngetik i:nth-child(3){animation-delay:.3s}
+@keyframes ngetik{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:.9;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sm.ngetik i{animation:none;opacity:.6}}
