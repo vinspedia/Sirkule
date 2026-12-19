@@ -1,23 +1,58 @@
 // Optional AI (Google Gemini): Kang Sule's free-form answers and reading a lele photo.
-// It stays off until GEMINI_API_KEY is set in Vercel; the site works without it.
+// It stays off until GCP_SERVICE_ACCOUNT_JSON (Vertex AI, uses Google Cloud credit) or GEMINI_API_KEY is set in Vercel; the site works without it.
+const crypto = require("crypto");
 globalThis.window = globalThis.window || {};
 require("../js/data.js");
 const D = globalThis.window.SIRKULE;
 
-const MODEL = () => process.env.GEMINI_MODEL || "gemini-flash-latest";
-const aktif = () => !!process.env.GEMINI_API_KEY;
+// Service account JSON may be pasted as plain JSON or base64.
+function sa() {
+  const raw = process.env.GCP_SERVICE_ACCOUNT_JSON;
+  if (!raw) return null;
+  try {
+    const j = JSON.parse(raw.trim().startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8"));
+    return j.client_email && j.private_key && j.project_id ? j : null;
+  } catch { return null; }
+}
+const MODEL = () => process.env.GEMINI_MODEL || (sa() ? "gemini-2.5-flash" : "gemini-flash-latest");
+const aktif = () => !!(sa() || process.env.GEMINI_API_KEY);
+
+let token = { v: "", exp: 0 };
+async function accessToken(acc) {
+  const now = Math.floor(Date.now() / 1000);
+  if (token.v && token.exp - 60 > now) return token.v;
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const head = b64({ alg: "RS256", typ: "JWT" });
+  const claim = b64({ iss: acc.client_email, scope: "https://www.googleapis.com/auth/cloud-platform", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 });
+  const sig = crypto.sign("RSA-SHA256", Buffer.from(head + "." + claim), acc.private_key).toString("base64url");
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: head + "." + claim + "." + sig }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!r.ok) { console.error("gcp token", r.status, (await r.text()).slice(0, 200)); throw new Error("ai"); }
+  const out = await r.json();
+  token = { v: out.access_token, exp: now + (out.expires_in || 3600) };
+  return token.v;
+}
 const MAX_IMAGE = 3000000; // base64 characters
 
 const konteks = () =>
   "Kamu Kang Sule, asisten Sirkule untuk peternak lele. Jawab dalam bahasa Indonesia yang profesional namun ramah, menyapa dengan kata Anda, paling banyak 4 kalimat. " +
   `Fakta Sirkule: pelet pendamping dari dedak 50%, tepung maggot ${D.inputs.mag}%, bahan lain 20%; dipakai sekitar ${D.inputs.porsi}% dari pakan, ` +
-  `sisanya pakan pabrik; perkiraan harga Rp${D.inputs.hjual} per kg. Angka gizi hanya perkiraan. ` +
+  `sisanya pakan komersial; perkiraan harga Rp${D.inputs.hjual} per kg. Angka gizi hanya perkiraan. ` +
   "Jangan mengarang angka atau hasil uji. Kalau tidak tahu, bilang tidak tahu. Tolak dengan sopan pertanyaan di luar budidaya ikan dan Sirkule.";
 
 async function gemini(parts, json) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL()}:generateContent`, {
+  const acc = sa();
+  const url = acc
+    ? `https://aiplatform.googleapis.com/v1/projects/${acc.project_id}/locations/global/publishers/google/models/${MODEL()}:generateContent`
+    : `https://generativelanguage.googleapis.com/v1beta/models/${MODEL()}:generateContent`;
+  const auth = acc ? { authorization: "Bearer " + (await accessToken(acc)) } : { "x-goog-api-key": process.env.GEMINI_API_KEY };
+  const r = await fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    headers: { "content-type": "application/json", ...auth },
     body: JSON.stringify({
       contents: [{ role: "user", parts }],
       generationConfig: json ? { responseMimeType: "application/json" } : {},
