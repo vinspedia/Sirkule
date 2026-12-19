@@ -236,7 +236,12 @@
   const buka = (on) => {
     panel.hidden = !on;
     fab.setAttribute('aria-expanded', String(on));
-    if (on && !log.childElementCount) bubbleSule('Halo! Aku Kang Sule 👋 Tanya apa saja soal kolam lele atau pelet Sirkule.', 'bot');
+    if (on && !log.childElementCount) {
+      const pic = document.createElement('img');
+      pic.src = 'assets/img/kang-sule.webp'; pic.alt = 'Kang Sule, maskot Sirkule'; pic.width = 120; pic.height = 160; pic.className = 'sule-pic';
+      log.appendChild(pic);
+      bubbleSule('Halo! Aku Kang Sule 👋 Tanya apa saja soal kolam lele atau pelet Sirkule.', 'bot');
+    }
     if (on) $('suleInput').focus();
   };
   async function kirim(q) {
