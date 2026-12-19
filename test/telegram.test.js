@@ -27,7 +27,7 @@ test("button flow ends with the website FCR formula", () => {
 
 test("commands, photo, voice, unknown text", () => {
   assert.match(onMessage({ text: "/start" }).text, /Halo/);
-  assert.match(onMessage({ text: "/rapor@SirkuleBot" }).text, /CONTOH, bukan data asli/);
+  assert.match(onMessage({ text: "/rapor@SirkuleBot" }).text, /\(contoh\)/);
   assert.match(onMessage({ photo: [{}] }).text, /belum bisa/);
   assert.match(onMessage({ voice: {} }).text, /belum bisa/);
   assert.match(onMessage({ text: "apa kabar" }).text, /belum paham/);
@@ -142,7 +142,7 @@ test("new user is asked about the pond, answers are kept in the pinned message",
 
 test("trace shows the website's demo chain, labelled as demo", () => {
   const t = handler.trace().text;
-  assert.match(t, /DATA DEMONSTRASI/);
+  assert.match(t, /Contoh batch/);
   assert.match(t, /50 kg maggot kering/);
   assert.match(t, /166,7 kg pelet/);
   assert.match(onMessage({ text: "/lacak hrv-pka-a-2703" }).text, /👉 🎣 Panen/);

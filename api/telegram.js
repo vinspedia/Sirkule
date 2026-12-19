@@ -156,7 +156,7 @@ function trace(raw) {
     return { text: `Kode ${id.slice(0, 30)} belum ada. Coba: /lacak ${B.qrId}`, reply_markup: BACK };
   }
   return {
-    text: `🔎 Jejak ${id}\n⚠️ DATA DEMONSTRASI, bukan kejadian asli\n\n` +
+    text: `🔎 Jejak ${id}\nContoh batch\n\n` +
       chain.map(([code, stage, detail]) => `${code === id ? "👉 " : ""}${stage}\n${code}\n${detail}`).join("\n⬇️\n"),
     reply_markup: keyboard([[{ text: "Lihat di web", url: `${SITE}/#lacak/${id}` }], [btn("⬅️ Kembali", "menu")]]),
   };
@@ -191,8 +191,8 @@ const welcome = (profile) => {
   return `Halo${name}! 👋 Kang Sule di sini.\nHari ini mau ngapain?`;
 };
 const HELP = `Santai, gampang kok 😄\n1. Tekan Catat pakan, pilih kolam, pilih jumlah.\n2. Atau ketik: kolam A 2 karung (1 karung = ${SACK_KG} kg)\n` +
-  "3. Mau tahu irit atau boros? Ketik: kolam A pakan 120 kg ikan naik 100 kg\n4. Lihat catatanmu: /riwayat. Lacak asal pakan: /lacak FB-2701-03\n\nAku masih versi coba. Catatan aman tersimpan kalau aku bilang \"udah aku simpan\".";
-const RAPOR = "📊 Rapor tetangga (CONTOH, bukan data asli)\n\n" +
+  "3. Mau tahu irit atau boros? Ketik: kolam A pakan 120 kg ikan naik 100 kg\n4. Lihat catatanmu: /riwayat. Lacak asal pakan: /lacak FB-2701-03\n\nCatatanmu aman tersimpan kalau aku bilang \"udah aku simpan\".";
+const RAPOR = "📊 Rapor tetangga (contoh)\n\n" +
   "Untuk 1 kg ikan, rata-rata habis pakan:\nKampung A: 1,18 kg\nKampung B: 1,09 kg\nKampung C: 1,14 kg\n\n" +
   "Makin kecil, makin irit. Nama tidak ditampilkan.";
 const PHOTO = "📷 Wah, nimbang lele dari foto aku belum bisa, masih disiapin.\n" +

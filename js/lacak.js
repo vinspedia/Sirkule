@@ -18,14 +18,14 @@ const COST_TEST=FCR*((1-MIX)*P_FACTORY+MIX*P_SIRKULE),COST_CTRL=FCR_CTRL*P_FACTO
 // pub:true = safe to show on the public QR page; other fields are internal (team view only).
 const CHAIN=[
  {id:"WST-270104-01",stage:"Limbah organik",il:1,date:"4 Jan 2027",status:"ok",by:"Petugas jemput limbah",
-  rows:[["Jenis","Sisa sayur dan nasi dapur, sudah dipilah dari plastik",1],["Asal","Dapur SPPG, Dramaga, Kabupaten Bogor",1],["Pemasok","SPPG Contoh (nama mitra disembunyikan di QR)",0],["Berat timbang",f0(WASTE)+" kg",1],["Biaya ambil","Rp0 (layanan limbah gratis tahap awal)",0]]},
+  rows:[["Jenis","Sisa sayur dan nasi dapur, sudah dipilah dari plastik",1],["Asal","Dapur SPPG, Dramaga, Kabupaten Bogor",1],["Pemasok","SPPG mitra (nama mitra disembunyikan di QR)",0],["Berat timbang",f0(WASTE)+" kg",1],["Biaya ambil","Rp0 (layanan limbah gratis tahap awal)",0]]},
  {id:"BSF-2701-A",stage:"Pengolahan BSF",il:2,date:"5–18 Jan 2027",status:"ok",by:"Operator unit BSF",from:"WST-270104-01",
   rows:[["Metode","Biopond larva BSF, 14 hari",1],["Larva segar dipanen",f0(LARVA)+" kg (rendemen "+I.rend.toLocaleString("id-ID")+"%)",1],["Maggot kering",f0(DRY)+" kg ("+D.freshToDry+" kg segar → 1 kg kering)",1],["Kasgot (pupuk)",f0(KASGOT)+" kg",1],["Unit dan rak","Biopond 2, rak 1–4",0]]},
  {id:"FB-2701-03",stage:"Produksi pelet",il:3,date:"21 Jan 2027",status:"wait",by:"Tim produksi",from:"BSF-2701-A",
   rows:[["Formulasi","Dedak "+(80-I.mag)+"% · tepung maggot "+I.mag+"% · bahan lain 20%",1],["Hasil produksi",f0(PELLET)+" kg pelet pendamping, Ø 3 mm",1],["Uji fisik internal","Bentuk utuh setelah 10 menit di air",1],["Uji lab proksimat","Sampel dikirim, hasil belum keluar",1],["Mesin","Pencetak pelet #1, pengering #2",0]]},
  {id:"DST-2701-07",stage:"Distribusi",il:5,date:"23 Jan 2027",status:"ok",by:"Kurir tim",from:"FB-2701-03",
-  rows:[["Kemasan",(SENT/25)+" karung 25 kg + 10 pouch 1 kg",1],["Tujuan","Pokdakan mitra, Kabupaten Bogor",1],["Penerima","Ketua Pokdakan Contoh A",0],["Bukti terima","Foto tanda terima di WhatsApp",0]]},
- {id:"FEED-PKA-A",stage:"Pemakaian di kolam",il:4,date:"24 Jan – 27 Mar 2027",status:"ok",by:"Mitra pokdakan (lewat WhatsApp)",from:"DST-2701-07",
+  rows:[["Kemasan",(SENT/25)+" karung 25 kg + 10 pouch 1 kg",1],["Tujuan","Pokdakan mitra, Kabupaten Bogor",1],["Penerima","Ketua Pokdakan Contoh A",0],["Bukti terima","Foto tanda terima",0]]},
+ {id:"FEED-PKA-A",stage:"Pemakaian di kolam",il:4,date:"24 Jan – 27 Mar 2027",status:"ok",by:"Mitra pokdakan (lewat Telegram)",from:"DST-2701-07",
   rows:[["Kolam","Kolam terpal A",1],["Pelet Sirkule dipakai",f0(SENT)+" kg ("+I.porsi+"% pakan)",1],["Pelet pabrik",f0(FACTORY)+" kg ("+(100-I.porsi)+"% pakan)",1],["Catatan masuk","9 pesan, tiap pesan dikonfirmasi mitra dengan YA",0]]},
  {id:"HRV-PKA-A-2703",stage:"Panen",il:6,date:"28 Mar 2027",status:"wait",by:"Mitra pokdakan, diverifikasi tim",from:"FEED-PKA-A",
   rows:[["Pertambahan bobot",f0(GAIN)+" kg ikan",1],["Pakan per kg ikan",f2(FCR)+" kg (pakan pabrik saja "+f2(FCR_CTRL)+" kg)",1],["Biaya pakan per kg ikan",rp(COST_TEST)+" vs pakan pabrik saja "+rp(COST_CTRL),1],["Pembeli","Warung pecel lele dan dapur SPPG",1],["Verifikasi","Menunggu timbang ulang oleh tim",0]]}

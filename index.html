@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sirkule | Pakan lele sirkular, terlacak digital</title>
-<meta name="description" content="Sirkule: pelet lele dari sisa makanan (maggot BSF) dan dedak lokal Bogor. Aplikasi hitung hemat pakan, catatan kolam lewat WhatsApp, dan QR asal pakan.">
+<meta name="description" content="Sirkule: pelet lele dari sisa makanan (maggot BSF) dan dedak lokal Bogor. Aplikasi hitung hemat pakan, catatan kolam lewat Telegram, dan QR asal pakan.">
 <meta name="theme-color" content="#1B3F94">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +52,6 @@
     </div>
     <figure class="gh-fig">
       <img class="gh-img" src="assets/produk/set-kemasan.jpg" alt="Karung 25 kg, kemasan 1 kg, dan pelet lele Sirkule" width="1200" height="750">
-      <figcaption>Visualisasi prototipe kemasan</figcaption>
     </figure>
   </div>
   <div class="stats">
@@ -84,7 +83,6 @@
       <h2>Kenalan dengan Kang Sule</h2>
       <p>Bot Telegram Sirkule. Catat pakan, lihat riwayatnya, dan coba jejak asal pakan langsung dari HP.</p>
       <div class="row"><a class="btn sun" href="https://t.me/sirkulebot" target="_blank" rel="noopener">Chat Kang Sule</a><a class="btn ghost" href="#lacak">Lacak batch contoh</a></div>
-      <small>Masih versi coba. Jejak batch memakai data demonstrasi.</small>
     </div>
     <div class="sule-chat" aria-label="Contoh percakapan">
       <p class="me">A 50 12</p>
@@ -119,10 +117,7 @@
 </section>
 
 <section data-page="aplikasi" hidden>
-  <div class="apphead">
-    <div><h2>Aplikasi kolam</h2><p class="lead" style="margin-top:6px">Isi tiga angka dari kolammu. Hasilnya langsung muncul.</p></div>
-    <a class="btn wa" id="waUji" target="_blank" rel="noopener">Minta uji kolam gratis</a>
-  </div>
+  <div class="phead"><div><h2>Aplikasi kolam</h2><p class="lead">Isi tiga angka dari kolammu. Hasilnya langsung muncul.</p><div class="row"><a class="btn wa" id="waUji" target="_blank" rel="noopener">Minta uji kolam gratis</a></div></div><img src="assets/img/kolam.jpg" alt="Kolam terpal berisi lele" width="1200" height="750"></div>
   <div class="tabs" role="tablist" aria-label="Menu aplikasi">
     <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><svg class="ic"><use href="#i-calc"/></svg>Hitung hemat</button>
     <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false"><svg class="ic"><use href="#i-chat"/></svg>Catat kolam</button>
@@ -161,9 +156,9 @@
   </section>
 
   <section class="panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
-    <p class="sub" style="margin-top:0">Kirim catatan seperti chat WhatsApp biasa. Sirkule menghitung hasilnya untukmu.</p>
+    <p class="sub" style="margin-top:0">Kirim catatan seperti chat biasa, Sirkule menghitung hasilnya.</p>
     <div class="split"><div>
-      <div class="field"><label for="nama">Nama kelompok atau kolam</label><input type="text" id="nama" value="Pokdakan Contoh"></div>
+      <div class="field"><label for="nama">Nama kelompok atau kolam</label><input type="text" id="nama" value="" placeholder="Nama pokdakanmu"></div>
       <div class="phone"><div class="wtop"><div class="sbar"><span>09.41</span><svg viewBox="0 0 40 12" width="34" height="10" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4"/><rect x="6" y="5" width="3" height="7"/><rect x="12" y="2" width="3" height="10"/><rect x="18" y="0" width="3" height="12"/><rect x="26" y="1" width="13" height="10" rx="2" fill="none" stroke="currentColor"/><rect x="28" y="3" width="8" height="6" rx="1"/></svg></div><div class="wahead"><svg class="ic"><use href="#i-back"/></svg><span class="av">SK</span><div class="who"><b>Sirkule</b><small>online</small></div><svg class="ic"><use href="#i-vid"/></svg><svg class="ic"><use href="#i-tel"/></svg><svg class="ic"><use href="#i-dots"/></svg></div></div><div class="chat" id="chat" aria-live="polite"></div>
       <div class="send"><span class="inp"><svg class="ic"><use href="#i-smile"/></svg><input type="text" id="msg" placeholder="Ketik pesan" aria-label="Pesan catatan kolam" enterkeyhint="send"><svg class="ic"><use href="#i-clip"/></svg><svg class="ic"><use href="#i-cam"/></svg></span><button class="btn" id="sendBtn" aria-label="Kirim"><svg class="ic"><use href="#i-send"/></svg></button></div></div>
       <div class="chips"><button class="chip" data-msg="kolam A pakan 120 kg ikan naik 100 kg">Contoh 1</button><button class="chip" data-msg="kolam B habis pakan 100 kg, bobot ikan naik 100 kg">Contoh 2</button><button class="chip" data-msg="YA">Balas: YA</button></div>
@@ -171,26 +166,23 @@
     <div>
       <div class="result"><h3>Catatan kamu</h3>
         <div class="tw"><table><thead><tr><th>Kolam</th><th>Pakan</th><th>Ikan naik</th><th>Pakan per kg ikan</th><th>Biaya per kg ikan</th></tr></thead><tbody id="log"></tbody></table></div>
-        <a class="btn wa" id="waRekap" target="_blank" rel="noopener" style="margin-top:14px">Kirim rekap ke WhatsApp</a>
+        <a class="btn wa" id="waRekap" target="_blank" rel="noopener" style="margin-top:14px">Bagikan rekap</a>
       </div></div></div>
-    <p class="note">Ini simulasi. Versi nyata berjalan di WhatsApp Business.</p>
+    <p class="note">Di HP, catat lewat bot Telegram <a href="https://t.me/sirkulebot" target="_blank" rel="noopener">Kang Sule</a>.</p>
   </section>
 
   <section class="panel" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
-    <p class="sub" style="margin-top:0">Ringkasan dari catatan WhatsApp untuk kelompok pada tab Catat kolam. Data simulasi, tersimpan di perangkat ini saja.</p>
+    <p class="sub" style="margin-top:0">Ringkasan catatan kelompok dari tab Catat kolam, tersimpan di perangkat ini.</p>
     <div class="field" style="max-width:260px"><label for="tebar">Jumlah tebar (ekor)</label><input type="number" id="tebar" value="1000" min="1" step="100" inputmode="numeric"></div>
     <div class="proof" id="rapor" aria-live="polite"></div>
-    <div class="result" style="margin-top:16px"><h3>Status data</h3><div class="tw"><table><thead><tr><th>Kolam</th><th>Pakan</th><th>Ikan naik</th><th>FCR</th><th>Status</th></tr></thead><tbody id="verif"></tbody></table></div>
-      <p class="note">Masuk sebagai Penyuluh untuk menandai data terverifikasi.</p></div>
+    <div class="result" style="margin-top:16px"><h3>Status data</h3><div class="tw"><table><thead><tr><th>Kolam</th><th>Pakan</th><th>Ikan naik</th><th>FCR</th><th>Status</th></tr></thead><tbody id="verif"></tbody></table></div></div>
     <div class="result" id="dampak" style="margin-top:16px"><h3>Laporan dampak untuk SPPG</h3><div class="tw"><table><tbody id="dampakRows"></tbody></table></div>
-      <p class="note">Data simulasi prototipe, bukan hasil lapangan.</p>
       <button class="btn" type="button" id="cetak">Cetak atau simpan PDF</button></div>
   </section>
 </section>
 
 <section data-page="lacak" hidden>
-  <div style="padding-top:20px"><span class="demo-tag">Data simulasi prototipe</span><h2 style="margin-top:10px">Lacak batch pelet</h2>
-  <p class="lead">Pindai QR di karung untuk melihat asal pelet, dari sisa makanan sampai panen.</p></div>
+  <div class="phead"><div><h2>Lacak batch pelet</h2><p class="lead">Pindai QR di karung untuk melihat asal pelet, dari sisa makanan sampai panen.</p><span class="demo-tag">Contoh batch</span></div><img src="assets/produk/pelet-gelombang.jpg" alt="Pelet Sirkule" width="1200" height="750"></div>
   <div class="tsum card" id="tSum">
     <div class="tsum-txt"><h3 id="tSumH"></h3><p id="tSumP"></p>
       <div class="row" style="margin-top:12px"><a class="btn sun" id="waLacak" target="_blank" rel="noopener">Minta uji kolam gratis</a><a class="btn ghost" href="#lacak/jalur" id="tJalur">Lihat jalur lengkap</a></div></div>
@@ -210,14 +202,13 @@
   <h2 class="sec" id="jalur" style="scroll-margin-top:80px">Jalur lengkap</h2>
   <div class="proof timpact" id="tImpact" aria-label="Dampak batch ini"></div>
   <ol class="trace" id="trace"></ol>
-  <details class="more"><summary>Aturan pencatatan</summary><p>Setiap ID merujuk ke tahap sebelumnya. Setiap catatan punya waktu dan pencatat. Data yang belum diperiksa berstatus Menunggu verifikasi. QR hanya menampilkan data yang aman dibagikan; nama mitra ada di tampilan tim. Semua angka di sini fiktif, dihitung dari asumsi yang sama dengan Aplikasi.</p></details>
+  <details class="more"><summary>Aturan pencatatan</summary><p>Setiap ID merujuk ke tahap sebelumnya. Setiap catatan punya waktu dan pencatat. Data yang belum diperiksa berstatus Menunggu verifikasi. QR hanya menampilkan data yang aman dibagikan; nama mitra ada di tampilan tim.</p></details>
 </section>
 
 <section data-page="produk" hidden>
-  <div style="padding-top:20px"><h2>Produk dan kemasan</h2>
-  <p class="lead">Pelet dari dedak dan maggot, dicampur ±25% ke pakan pabrik. Karung 25 kg untuk langganan, pouch 1 kg untuk coba.</p></div>
+  <div class="phead"><div><h2>Produk dan kemasan</h2><p class="lead">Pelet dari dedak dan maggot, dicampur ±25% ke pakan pabrik. Karung 25 kg untuk langganan, pouch 1 kg untuk coba.</p></div><img src="assets/produk/karung-depan-belakang.jpg" alt="Karung Sirkule depan dan belakang" width="1200" height="750"></div>
   <div class="card p3d">
-    <div class="p3dh"><h3>Prototipe interaktif</h3>
+    <div class="p3dh"><h3>Lihat dari dekat</h3>
       <div class="seg" id="pmode" role="group" aria-label="Mode tampilan"><button type="button" data-mode="foto" aria-pressed="true">Foto</button><button type="button" data-mode="3d" aria-pressed="false">3D</button></div></div>
     <div id="fotoPane" class="pv">
       <figure class="pv-main">
@@ -245,17 +236,18 @@
     <div><b>50 · 30 · 20</b><span>dedak · tepung maggot · bahan lain (%)</span></div>
     <div><b>QR batch</b><span>di setiap kemasan</span></div>
   </div>
-  <p class="note">Gambar kemasan adalah visualisasi prototipe. Angka gizi menunggu hasil lab, izin pakan dalam proses.</p>
+  <p class="note">Angka gizi menunggu hasil lab, izin pakan dalam proses.</p>
 </section>
 
 <section data-page="bisnis" hidden>
-  <div style="padding-top:20px"><h2>Model bisnis</h2>
+  <div class="phead"><div><h2>Model bisnis</h2><p class="lead">Dari sisa dapur, jadi pelet, kembali ke meja makan.</p></div><img src="assets/produk/pelet-percikan.jpg" alt="Pelet Sirkule di percikan air" width="1200" height="806"></div>
+  <div>
   <nav class="jump" aria-label="Di halaman ini"><a href="#bisnis/keuangan">Keuangan</a><a href="#bisnis/gerbang">Gerbang pembuktian</a><a href="#bisnis/alat">Hitungan tim</a></nav>
   <p class="lead">Klik blok untuk melihat buktinya di situs ini.</p>
   <p class="sub" id="bmcSum" style="margin-top:10px"></p></div>
   <div class="bmc" id="bmc"></div>
   <h2 class="sec" id="keuangan" style="scroll-margin-top:80px">Kelayakan keuangan</h2>
-  <p class="lead" style="margin-top:6px">Proyeksi 2027–2029, masih asumsi.</p>
+  <p class="lead" style="margin-top:6px">Proyeksi 2027–2029.</p>
   <div class="proof kpi" id="kpi"></div>
   <div class="card" style="margin-top:20px"><h3>Laba bersih per tahun</h3>
     <div class="yr" id="yr" role="img"></div>
@@ -289,7 +281,7 @@
     <li><span class="w">Minggu 10</span><span>Hasil lab proksimat sesuai target dan jalur izin pakan jelas.</span></li>
     <li><span class="w">Minggu 16</span><span>Pakan per kg ikan dan pertumbuhan di kolam uji sama atau lebih baik dari kolam pelet pabrik.</span></li>
     <li><span class="w">Minggu 24</span><span>Minimal satu kelompok pembudidaya sudah membayar dan satu mitra limbah memberi surat minat.</span></li></ol>
-  <div class="row"><a class="btn sun" id="waMitra" target="_blank" rel="noopener">Ajak kerja sama lewat WhatsApp</a></div>
+  <div class="row"><a class="btn sun" id="waMitra" target="_blank" rel="noopener">Ajak kerja sama</a></div>
 
   <h2 class="sec" id="alat" style="scroll-margin-top:80px">Hitungan tim</h2>
   <p class="lead" style="margin-top:6px">Alat internal untuk menguji asumsi usaha.</p>
@@ -328,12 +320,11 @@
     <details class="more"><summary>Asumsi</summary><p>Rendemen dan porsi maggot ikut tab Biaya pelet. 22 pokdakan adalah target 2029; mulainya dari satu unit BSF dan satu uji kolam. Per pokdakan ±11,6 ton pelet/tahun, 300 hari operasi, 0,7 ton limbah/hari per SPPG.</p></details>
   </section>
   <section class="panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
-    <ol class="flow" style="margin-top:0" aria-label="Alur pembukuan otomatis"><li style="--i:0">Mitra kirim pesan WhatsApp</li><li style="--i:1">AI membaca angka</li><li style="--i:2">Mitra balas YA</li><li style="--i:3">Masuk buku otomatis</li></ol>
+    <ol class="flow" style="margin-top:0" aria-label="Alur pembukuan otomatis"><li style="--i:0">Mitra kirim pesan Telegram</li><li style="--i:1">Bot membaca angka</li><li style="--i:2">Mitra balas YA</li><li style="--i:3">Masuk buku otomatis</li></ol>
     <div class="result" style="margin-top:16px"><h3>Ringkasan per mitra</h3><div class="tw"><table><thead><tr><th>Mitra</th><th>Catatan</th><th>Pakan per kg ikan</th><th>Vs pelet pabrik saja</th></tr></thead><tbody id="sum"></tbody></table></div></div>
     <div class="result" style="margin-top:12px"><h3>Buku catatan</h3><div class="tw"><table><thead><tr><th>Waktu</th><th>Mitra</th><th>Kolam</th><th>Pakan</th><th>Naik</th><th>Pakan/kg ikan</th><th>Rp/kg ikan</th></tr></thead><tbody id="ledger"></tbody></table></div>
-      <div class="row"><button class="btn" id="copy">Salin ke spreadsheet</button><button class="chip" id="demo">Muat data contoh</button></div></div>
+      <div class="row"><button class="btn" id="copy">Salin ke spreadsheet</button></div></div>
     <div class="field"><label for="wa">Nomor WhatsApp tim (62…)</label><input type="tel" id="wa" placeholder="628xxxxxxxxxx" inputmode="tel"></div>
-    <details class="more"><summary>Prototipe vs versi nyata</summary><p>Di prototipe, catatan dari Aplikasi > Catat kolam langsung masuk ke buku ini, dan data contoh tidak disimpan. Versi nyata butuh server WhatsApp (webhook), AI pembaca pesan, dan database.</p></details>
   </section>
   <section class="panel" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
     <p class="sub" style="margin-top:0">Pertanyaan yang sering diajukan juri dan mitra.</p>
@@ -351,7 +342,7 @@
   </section>
 </section>
 
-<footer>Semua angka masih asumsi sampai terbukti di uji kolam. Data Lacak adalah simulasi.</footer>
+<footer>Biaya dan hasil pakan adalah perkiraan. Angka pastinya diukur lewat uji kolam.</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <script src="js/data.js" defer></script>
@@ -360,6 +351,5 @@
 <script src="js/bisnis.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="js/rapor.js" defer></script>
-<script src="js/akun.js" defer></script>
 </body>
 </html>

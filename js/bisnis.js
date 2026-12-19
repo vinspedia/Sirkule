@@ -11,17 +11,17 @@ const pc=n=>n.toLocaleString("id-ID",{maximumFractionDigits:1})+"%";
 // status: demo = shown working in this site (simulated data); asumsi = still needs field validation
 // go: {page} | {tab} (Aplikasi tab) | {scroll} (element id on this page)
 const BMC=[
- {k:"kp",t:"Key Partners",id:"Mitra kunci",status:"asumsi",items:["SPPG, pasar, bank sampah","Penggilingan padi (dedak)","Lab uji pakan"],proof:"Belum dikonfirmasi.",go:{scroll:"gerbang"},cta:"Gerbang pembuktian"},
+ {k:"kp",t:"Key Partners",id:"Mitra kunci",status:"asumsi",items:["SPPG, pasar, bank sampah","Penggilingan padi (dedak)","Lab uji pakan"],proof:"Kandidat mitra.",go:{scroll:"gerbang"},cta:"Gerbang pembuktian"},
  {k:"ka",t:"Key Activities",id:"Aktivitas kunci",status:"demo",items:["Olah limbah jadi maggot","Cetak dan uji pelet","Catat batch + QR"],proof:"Alur batch bisa ditelusuri.",go:{page:"lacak/"+D.batch.qrId},cta:"Buka Lacak"},
  {k:"kr",t:"Key Resources",id:"Sumber daya kunci",status:"asumsi",items:[F.bsfUnits+" unit BSF ("+jt(F.bsfInvest)+")","Mesin pelet dan pengering ("+jt(F.machineInvest)+")","Sistem batch + QR"],proof:"Investasi awal "+jt(F.investment)+".",go:{scroll:"keuangan"},cta:"Lihat investasi"},
  {k:"vp",t:"Value Propositions",id:"Proposisi nilai",status:"demo",items:[rp(I.pend)+" vs pabrik "+rp(I.pabrik)+" per kg","Hemat dibuktikan di kolam sendiri","Asal pelet terlacak"],proof:"Coba di aplikasi.",go:{tab:1},cta:"Hitung hemat"},
- {k:"cr",t:"Customer Relationships",id:"Hubungan pelanggan",status:"demo",items:["Uji kolam gratis","Catatan lewat WhatsApp","Langganan bulanan"],proof:"Simulasi chat WhatsApp.",go:{tab:4},cta:"Coba catatan"},
- {k:"ch",t:"Channels",id:"Saluran",status:"demo",items:["Jual langsung ke pokdakan","WhatsApp Business","Pouch 1 kg di toko pakan"],proof:"Kemasan 3D dengan QR.",go:{page:"produk"},cta:"Lihat kemasan"},
- {k:"cs",t:"Customer Segments",id:"Segmen pelanggan",status:"asumsi",items:["Pokdakan lele Bogor","Pemasok limbah organik","Pembeli maggot dan kasgot"],proof:"Belum ada yang membayar.",go:{tab:3},cta:"Lihat skala"},
+ {k:"cr",t:"Customer Relationships",id:"Hubungan pelanggan",status:"demo",items:["Uji kolam gratis","Catatan lewat Telegram","Langganan bulanan"],proof:"Bot Telegram Kang Sule.",go:{tab:4},cta:"Coba catatan"},
+ {k:"ch",t:"Channels",id:"Saluran",status:"demo",items:["Jual langsung ke pokdakan","Bot Telegram","Pouch 1 kg di toko pakan"],proof:"Kemasan 3D dengan QR.",go:{page:"produk"},cta:"Lihat kemasan"},
+ {k:"cs",t:"Customer Segments",id:"Segmen pelanggan",status:"asumsi",items:["Pokdakan lele Bogor","Pemasok limbah organik","Pembeli maggot dan kasgot"],proof:"Sasaran pelanggan pertama.",go:{tab:3},cta:"Lihat skala"},
  {k:"cost",t:"Cost Structure",id:"Struktur biaya",status:"asumsi",items:F.cost2029.slice(0,3).map(c=>c[0]+" "+pc(c[1])),proof:"Pengeluaran "+F.years[2]+".",go:{scroll:"keuangan"},cta:"Rincian biaya"},
  {k:"rev",t:"Revenue Streams",id:"Arus pendapatan",status:"asumsi",items:["Pelet "+pc(F.pelletShare2029)+" ("+F.years[2]+")","Maggot kering dan kasgot","Layanan limbah "+rp(F.wasteServicePrice2027)+"/ton"],proof:"Layanan limbah belum teruji.",go:{scroll:"keuangan"},cta:"Lihat proyeksi"}
 ];
-const ST={demo:["Ada demo","demo"],asumsi:["Perlu validasi","asm"]};
+const ST={demo:["Bisa dicoba","demo"],asumsi:["Perlu validasi","asm"]};
 
 function block(b){
   const go=b.go.page?' data-bgo="'+b.go.page+'"':b.go.tab?' data-tab="'+b.go.tab+'" data-from="Model bisnis" data-from-page="bisnis"':' data-bscroll="'+b.go.scroll+'"';
@@ -32,7 +32,7 @@ function block(b){
 }
 $("bmc").innerHTML=BMC.map(block).join("");
 const nDemo=BMC.filter(b=>b.status==="demo").length;
-$("bmcSum").textContent=nDemo+" dari 9 blok sudah ada demonya (data simulasi).";
+$("bmcSum").textContent=nDemo+" dari 9 blok bisa dicoba langsung di web ini.";
 document.querySelectorAll("[data-bgo]").forEach(b=>b.addEventListener("click",()=>{if(window.setCrumb)setCrumb("Model bisnis","bisnis");location.hash="#"+b.dataset.bgo}));
 document.querySelectorAll("[data-bscroll]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.bscroll).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})));
 

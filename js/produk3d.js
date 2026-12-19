@@ -91,7 +91,7 @@ function frontTex(kind){
   txt(x,'25%',745,898,82,C.navy,'800','center');txt(x,'ganti ransum',745,938,24,C.navy,'600','center');
   x.fillStyle=C.gold;wavePath(x,W,1000,34);x.fill();
   x.fillStyle=C.royal;wavePath(x,W,1016,34);x.fill();
-  x.fillStyle=C.gold;rr(x,80,1070,250,66,33);x.fill();txt(x,'Ø 3 mm [A]',205,1115,32,C.navy,'700','center');
+  x.fillStyle=C.gold;rr(x,80,1070,250,66,33);x.fill();txt(x,'Ø 3 mm',205,1115,32,C.navy,'700','center');
   x.strokeStyle='#fff';x.lineWidth=3;rr(x,340,1070,360,66,33);x.stroke();txt(x,'Pakan pendamping',520,1114,28,'#fff','600','center');
   txt(x,kind==='sack'?'NETTO 25 kg':'NETTO 1 kg',70,1235,100,'#fff','800','left');
   var L=['Protein min. ____ %','Lemak min. ____ %','Serat maks. ____ %','Abu maks. ____ %','Air maks. ____ %'];
@@ -106,7 +106,7 @@ function backTex(kind){
   x.fillStyle='#FBFCFE';x.fillRect(0,0,W,H);
   x.fillStyle=C.royal;x.fillRect(0,230,W,150);x.fillStyle=C.gold;x.fillRect(0,380,W,10);
   txt(x,'CARA PAKAI',W/2,328,72,'#fff','800','center');
-  var S=[['1','Campur pelet pendamping ±25% dengan','75% pelet pabrik.'],['2','Aduk rata; pilih ukuran pelet yang sama','dengan pelet pabrik.'],['3','Beri 2–3 kali sehari; catat jumlah pakan','dan bobot panen.'],['4','Kirim catatan lewat WhatsApp untuk','menghitung FCR.']];
+  var S=[['1','Campur pelet pendamping ±25% dengan','75% pelet pabrik.'],['2','Aduk rata; pilih ukuran pelet yang sama','dengan pelet pabrik.'],['3','Beri 2–3 kali sehari; catat jumlah pakan','dan bobot panen.'],['4','Kirim catatan lewat Telegram untuk','menghitung FCR.']];
   for(var i=0;i<S.length;i++){var y=470+i*118;x.beginPath();x.arc(100,y-12,30,0,7);x.fillStyle=C.gold;x.fill();txt(x,S[i][0],100,y,36,C.navy,'800','center');txt(x,S[i][1],160,y-12,32,C.ink,'600','left');txt(x,S[i][2],160,y+30,32,C.ink,'500','left')}
   x.fillStyle=C.navy;rr(x,60,980,W-120,330,24);x.fill();
   txt(x,'KOMPOSISI & JAMINAN MUTU',W/2,1040,34,C.gold,'800','center');
@@ -122,7 +122,7 @@ function weaveBump(){var c=mk(64,64),x=c.getContext('2d');x.fillStyle='#808080';
 function noiseTex(){var c=mk(256,256),x=c.getContext('2d'),d=x.createImageData(256,256);for(var i=0;i<d.data.length;i+=4){var v=90+Math.random()*130;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 function sm(a,b,v){var t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)}
 
-// ---- pouch 1 kg, 18 x 28 x 8 cm [A]
+// ---- pouch 1 kg, 18 x 28 x 8 cm
 var pouchG=new THREE.Group();
 (function(){
   var w=18,h=28,d=8,geo=new THREE.BoxGeometry(w,h,d,36,56,16),p=geo.attributes.position;
@@ -139,7 +139,7 @@ var pouchG=new THREE.Group();
   m.castShadow=m.receiveShadow=true;m.position.y=h/2;pouchG.add(m);
 })();
 
-// ---- sack 25 kg, woven PP, 42 x 68 x 17 cm [A]
+// ---- sack 25 kg, woven PP, 42 x 68 x 17 cm
 var sackG=new THREE.Group();
 (function(){
   var w=42,h=68,d=17,geo=new THREE.BoxGeometry(w,h,d,40,64,18),p=geo.attributes.position;
@@ -203,9 +203,9 @@ var HOT=[
 // ---- views
 var V={
  all:{t:[2,32,4],d:166,p:0.17,h:'Satu keluarga kemasan',b:'<p>Karung 25 kg untuk langganan pokdakan, pouch 1 kg untuk sampel uji, dan semangkuk pelet yang diperbesar sekitar 12×.</p><ul><li>Dasar putih dengan dua warna cetak, biru dan emas.</li><li>QR di label bisa dipindai dan membuka halaman Lacak batch.</li><li>Isian bertanda ____ menunggu hasil uji laboratorium.</li></ul>'},
- sack:{t:[0,34,0],d:140,p:0.12,h:'Karung 25 kg',b:'<p>Anyaman PP putih dengan lapisan dalam, dijahit di atas dan bawah.</p><ul><li>Kira-kira 42 × 68 cm saat berdiri, tebal terisi ±17 cm [A]</li><li>Cetak 2 warna (biru + emas), tanpa laminasi penuh [A]</li><li>Sisi belakang memuat cara pakai dan jaminan mutu</li></ul>'},
- pouch:{t:[0,14,0],d:78,p:0.1,h:'Pouch 1 kg',b:'<p>Untuk sampel uji kolam, repack ritel, dan pembeli kecil.</p><ul><li>Kira-kira 18 × 28 cm, gusset dasar 8 cm [A]</li><li>Zip, film putih, label depan memuat nama, netto, jaminan mutu, QR batch</li><li>Stiker label supaya angka lab bisa diperbarui tanpa cetak ulang [A]</li></ul>'},
- pellet:{t:[0,14,0],d:78,p:0.3,h:'Pelet pendamping, diperbesar',b:'<p>Butir besar di atas mangkuk digambar ±60× dari ukuran asli.</p><ul><li>Diameter 3 mm, panjang 5–8 mm [A]</li><li>Warna cokelat dari dedak dan tepung maggot</li><li>Ukuran harus sama dengan pelet pabrik yang dicampur</li></ul>'}
+ sack:{t:[0,34,0],d:140,p:0.12,h:'Karung 25 kg',b:'<p>Anyaman PP putih dengan lapisan dalam, dijahit di atas dan bawah.</p><ul><li>Kira-kira 42 × 68 cm saat berdiri, tebal terisi ±17 cm</li><li>Cetak 2 warna (biru + emas), tanpa laminasi penuh</li><li>Sisi belakang memuat cara pakai dan jaminan mutu</li></ul>'},
+ pouch:{t:[0,14,0],d:78,p:0.1,h:'Pouch 1 kg',b:'<p>Untuk sampel uji kolam, repack ritel, dan pembeli kecil.</p><ul><li>Kira-kira 18 × 28 cm, gusset dasar 8 cm</li><li>Zip, film putih, label depan memuat nama, netto, jaminan mutu, QR batch</li><li>Stiker label supaya angka lab bisa diperbarui tanpa cetak ulang</li></ul>'},
+ pellet:{t:[0,14,0],d:78,p:0.3,h:'Pelet pendamping, diperbesar',b:'<p>Butir besar di atas mangkuk digambar ±60× dari ukuran asli.</p><ul><li>Diameter 3 mm, panjang 5–8 mm</li><li>Warna cokelat dari dedak dan tepung maggot</li><li>Ukuran harus sama dengan pelet pabrik yang dicampur</li></ul>'}
 };
 
 var host=null,layer=null,opts={},cur='all',running=false,visible=false,raf=0;
