@@ -19,7 +19,7 @@ test("button flow ends with the website FCR formula", () => {
   assert.ok(data(onButton("k:A")).includes("p:A:50"));
   assert.ok(data(onButton("p:A:50")).includes("ya:A:50:0"));
   assert.match(onButton("ya:A:50:0").text, /belum tersimpan/);
-  assert.match(onButton("ya:A:50:0", null, true).text, /udah aku simpan/);
+  assert.match(onButton("ya:A:50:0", null, true).text, /Data berhasil dicatat/);
   const full = onButton("ya:B:120:100").text;
   assert.match(full, /FCR 1,2\)/);
   assert.match(full, /Rp13\.950 per kg ikan, lebih mahal Rp750 /); // 1.2 x 11625 vs 1.1 x 12000
@@ -28,9 +28,9 @@ test("button flow ends with the website FCR formula", () => {
 test("commands, photo, voice, unknown text", () => {
   assert.match(onMessage({ text: "/start" }).text, /Halo/);
   assert.match(onMessage({ text: "/rapor@SirkuleBot" }).text, /\(contoh\)/);
-  assert.match(onMessage({ photo: [{}] }).text, /belum bisa baca ukurannya/);
+  assert.match(onMessage({ photo: [{}] }).text, /belum bisa membaca ukurannya/);
   assert.match(onMessage({ voice: {} }).text, /belum bisa/);
-  assert.match(onMessage({ text: "apa kabar" }).text, /belum paham/);
+  assert.match(onMessage({ text: "apa kabar" }).text, /belum memahami pesan itu/);
 });
 
 test("callback data fits Telegram's 64 byte limit", () => {
@@ -123,7 +123,7 @@ test("new user is asked about the pond, answers are kept in the pinned message",
   await press("set:2:4"); // old button: ignored
   await say("1.500");
   assert.deepStrictEqual(profile(), ["Asep", "Cibanteng", "2", "1.500"]);
-  assert.match(last().text, /udah kesimpan/);
+  assert.match(last().text, /data Anda sudah tersimpan/);
   await say("/start");
   assert.match(last().text, /Halo Asep!/);
 
@@ -136,7 +136,7 @@ test("new user is asked about the pond, answers are kept in the pinned message",
   await press("lewati");
   assert.deepStrictEqual(profile(), ["-", "-", "-", "-"]);
   await say("kolam A 2 karung");
-  assert.match(last().text, /Udah bener/);
+  assert.match(last().text, /Sudah benar/);
   delete process.env.TELEGRAM_BOT_TOKEN;
 });
 
@@ -170,7 +170,7 @@ test("says saved only when Supabase accepts the row", async () => {
   const press = (data) => handler({ method: "POST", headers, query: {}, body: { callback_query: { id: "1", data, message: { message_id: 7, chat: { id: 5 } } } } }, res);
 
   await press("ya:A:50:0");
-  assert.match(reply, /udah aku simpan/);
+  assert.match(reply, /Data berhasil dicatat/);
   assert.deepStrictEqual(rows[0], { chat_id: 5, pond: "A", feed_kg: 50, gain_kg: null, source_key: "5:7" });
   await press("riwayat");
   assert.match(reply, /19 Des · Kolam A · pakan 50 kg/);
@@ -209,14 +209,14 @@ test("website buttons reach the team chat, and never claim so when they don't", 
 
   delete process.env.TEAM_CHAT_ID;
   await run(press({ first_name: "Asep", username: "asep" }));
-  assert.match(last(), /belum bisa aku teruskan/);
+  assert.match(last(), /belum dapat diteruskan/);
   process.env.TEAM_CHAT_ID = "-100";
   await run(press({ first_name: "Asep" }));
   assert.match(last(), /username/);
   assert.ok(!calls.some((c) => c.chat_id === "-100"));
   await run(press({ first_name: "Asep", username: "asep" }));
   assert.match(calls.find((c) => c.chat_id === "-100").text, /@asep/);
-  assert.match(last(), /Sudah aku teruskan/);
+  assert.match(last(), /sudah diteruskan ke tim/);
   delete process.env.TEAM_CHAT_ID;
   delete process.env.TELEGRAM_BOT_TOKEN;
 });

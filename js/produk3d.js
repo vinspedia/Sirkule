@@ -106,7 +106,7 @@ function backTex(kind){
   x.fillStyle='#FBFCFE';x.fillRect(0,0,W,H);
   x.fillStyle=C.royal;x.fillRect(0,230,W,150);x.fillStyle=C.gold;x.fillRect(0,380,W,10);
   txt(x,'CARA PAKAI',W/2,328,72,'#fff','800','center');
-  var S=[['1','Campur pelet pendamping ±25% dengan','75% pelet pabrik.'],['2','Aduk rata; pilih ukuran pelet yang sama','dengan pelet pabrik.'],['3','Beri 2–3 kali sehari; catat jumlah pakan','dan bobot panen.'],['4','Kirim catatan lewat Telegram untuk','menghitung FCR.']];
+  var S=[['1','Campur pelet pendamping ±25% dengan','75% pakan komersial.'],['2','Aduk rata; pilih ukuran pelet yang sama','dengan pakan komersial.'],['3','Beri 2–3 kali sehari; catat jumlah pakan','dan bobot panen.'],['4','Kirim catatan lewat Telegram untuk','menghitung FCR.']];
   for(var i=0;i<S.length;i++){var y=470+i*118;x.beginPath();x.arc(100,y-12,30,0,7);x.fillStyle=C.gold;x.fill();txt(x,S[i][0],100,y,36,C.navy,'800','center');txt(x,S[i][1],160,y-12,32,C.ink,'600','left');txt(x,S[i][2],160,y+30,32,C.ink,'500','left')}
   x.fillStyle=C.navy;rr(x,60,980,W-120,330,24);x.fill();
   txt(x,'KOMPOSISI & JAMINAN MUTU',W/2,1040,34,C.gold,'800','center');
@@ -195,8 +195,8 @@ world.add(sackG);world.add(pouchG);world.add(pelletG);
 
 // ---- hotspots: points in each group's local space; n = outward normal (null = always visible)
 var HOT=[
-  {id:'qr',g:sackG,p:new THREE.Vector3(11.9,10,7.8),n:new THREE.Vector3(0,0,1),side:'left',label:'QR batch: lacak asal pelet'},
-  {id:'mix',g:pouchG,p:new THREE.Vector3(4.1,12.6,4.1),n:new THREE.Vector3(0,0,1),label:'25% ransum: hitung hemat'},
+  {id:'qr',g:sackG,p:new THREE.Vector3(11.9,10,7.8),n:new THREE.Vector3(0,0,1),side:'left',label:'QR batch: telusuri asal pelet'},
+  {id:'mix',g:pouchG,p:new THREE.Vector3(4.1,12.6,4.1),n:new THREE.Vector3(0,0,1),label:'Pencampuran 25%: hitung efisiensi'},
   {id:'pellet',g:pelletG,p:new THREE.Vector3(0,33,0),n:null,label:'Pelet Ø 3 mm: komposisi'}
 ];
 
@@ -205,7 +205,7 @@ var V={
  all:{t:[2,32,4],d:166,p:0.17,h:'Satu keluarga kemasan',b:'<p>Karung 25 kg untuk langganan pokdakan, pouch 1 kg untuk sampel uji, dan semangkuk pelet yang diperbesar sekitar 12×.</p><ul><li>Dasar putih dengan dua warna cetak, biru dan emas.</li><li>QR di label bisa dipindai dan membuka halaman Lacak batch.</li></ul>'},
  sack:{t:[0,34,0],d:140,p:0.12,h:'Karung 25 kg',b:'<p>Anyaman PP putih dengan lapisan dalam, dijahit di atas dan bawah.</p><ul><li>Kira-kira 42 × 68 cm saat berdiri, tebal terisi ±17 cm</li><li>Cetak 2 warna (biru + emas), tanpa laminasi penuh</li><li>Sisi belakang memuat cara pakai dan jaminan mutu</li></ul>'},
  pouch:{t:[0,14,0],d:78,p:0.1,h:'Pouch 1 kg',b:'<p>Untuk sampel uji kolam, repack ritel, dan pembeli kecil.</p><ul><li>Kira-kira 18 × 28 cm, gusset dasar 8 cm</li><li>Zip, film putih, label depan memuat nama, netto, jaminan mutu, QR batch</li><li>Stiker label supaya angka lab bisa diperbarui tanpa cetak ulang</li></ul>'},
- pellet:{t:[0,14,0],d:78,p:0.3,h:'Pelet pendamping, diperbesar',b:'<p>Butir besar di atas mangkuk digambar ±60× dari ukuran asli.</p><ul><li>Diameter 3 mm, panjang 5–8 mm</li><li>Warna cokelat dari dedak dan tepung maggot</li><li>Ukuran harus sama dengan pelet pabrik yang dicampur</li></ul>'}
+ pellet:{t:[0,14,0],d:78,p:0.3,h:'Pelet pendamping, diperbesar',b:'<p>Butir besar di atas mangkuk digambar ±60× dari ukuran asli.</p><ul><li>Diameter 3 mm, panjang 5–8 mm</li><li>Warna cokelat dari dedak dan tepung maggot</li><li>Ukuran harus setara dengan pakan komersial yang dicampur</li></ul>'}
 };
 
 var host=null,layer=null,opts={},cur='all',running=false,visible=false,raf=0;

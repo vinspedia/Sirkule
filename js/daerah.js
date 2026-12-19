@@ -104,7 +104,7 @@
     return `📊 Rapor Pokdakan (contoh)\n${area ? "Kecamatan " + area.nama : "Semua daerah"}\n\n` +
       (list.length ? list.map((p, i) => `${i + 1}. ${p.nama} · ${nama(p.kec)}\n   pakan ${p.fcr.toLocaleString("id-ID", { minimumFractionDigits: 2 })} kg per 1 kg ikan · kelas ${kelas(p.nilai)} · ${p.anggota} anggota`).join("\n")
         : "Belum ada data pokdakan di daerah ini.") +
-      "\n\nMakin kecil angka pakannya, makin irit. Kelas resmi ditentukan penilaian penyuluh (Permen KP 28/2024), bukan dari angka pakan ini.";
+      "\n\nSemakin kecil angka pakannya, semakin efisien. Kelas resmi ditentukan penilaian penyuluh (Permen KP 28/2024), bukan dari angka pakan ini.";
   }
 
   // Length-weight estimate for farmed catfish: W (g) = 0.0075 × L^3 (cm). Rough; calibrate with a scale.
@@ -117,16 +117,16 @@
     const D = root.SIRKULE, I = D.inputs;
     const rp = (v) => "Rp" + Math.round(v).toLocaleString("id-ID");
     const ada = (re) => re.test(t);
-    if (ada(/pokdakan|kelompok|rapor|kelas/)) return "Pokdakan itu kelompok pembudi daya ikan, anggotanya 9 sampai 25 orang. Kelasnya (Pemula, Lanjut, Madya, Utama) ditentukan penilaian penyuluh. Perbandingan antar pokdakan ada di menu Rapor Pokdakan.";
-    if (ada(/cuaca|hujan|panas/)) return "Buka menu Cuaca, pilih kecamatanmu. Di situ ada prakiraan 3 hari dan saran pemberian pakan.";
+    if (ada(/pokdakan|kelompok|rapor|kelas/)) return "Pokdakan adalah kelompok pembudidaya ikan dengan anggota 9 sampai 25 orang. Kelasnya (Pemula, Lanjut, Madya, Utama) ditentukan penilaian penyuluh. Perbandingan antar pokdakan ada di menu Rapor Pokdakan.";
+    if (ada(/cuaca|hujan|panas/)) return "Buka menu Cuaca dan pilih kecamatan Anda untuk melihat prakiraan 3 hari beserta saran pemberian pakan.";
     if (ada(/ukur|timbang|panjang|berat|foto|kamera/)) return "Pakai menu Ukur lele: foto lele di samping kartu seukuran KTP, lalu tandai ujung kepala dan ekor. Hasilnya perkiraan panjang dan berat.";
-    if (ada(/lacak|qr|batch|asal/)) return `Pindai QR di karung lewat menu Cek karung, atau ketik kode batch, contohnya ${D.batch.qrId}.`;
-    if (ada(/campur|takaran|dosis|cara pakai/)) return `Campurkan sekitar ${I.porsi}% pelet Sirkule dengan ${100 - I.porsi}% pakan pabrik. Coba sedikit dulu sambil lihat nafsu makan ikan.`;
-    if (ada(/harga|berapa rupiah|mahal|murah/)) return `Perkiraan harga pelet Sirkule ${rp(I.hjual)} per kg, sedangkan pakan pabrik sekitar ${rp(I.pabrik)} per kg.`;
-    if (ada(/hemat|untung|irit|fcr/)) return "Hitung di menu Hitung hemat: isi jumlah panen, pakan, dan harga pakanmu. FCR itu berapa kg pakan untuk jadi 1 kg ikan, makin kecil makin irit.";
-    if (ada(/bahan|maggot|dedak|protein|gizi|komposisi/)) return `Isinya dedak 50%, tepung maggot ${I.mag}%, dan bahan lain 20% (perekat, mineral, vitamin). Angka gizinya perkiraan dari hitungan bahan.`;
-    if (ada(/uji|coba|daftar|mitra|beli|pesan/)) return "Bisa! Tekan Minta uji kolam gratis, atau chat bot Telegram @sirkulebot. Tim akan membalas di sana.";
-    if (ada(/halo|hai|pagi|siang|sore|malam|assalam/)) return "Halo! Mau tanya apa soal kolam lele atau pelet Sirkule?";
+    if (ada(/lacak|qr|batch|asal/)) return `Pindai QR pada kemasan lewat menu Lacak batch, atau ketik kode batch, contohnya ${D.batch.qrId}.`;
+    if (ada(/campur|takaran|dosis|cara pakai/)) return `Campurkan sekitar ${I.porsi}% pelet Sirkule dengan ${100 - I.porsi}% pakan komersial. Mulailah dari jumlah kecil sambil memantau nafsu makan ikan.`;
+    if (ada(/harga|berapa rupiah|mahal|murah/)) return `Perkiraan harga pelet Sirkule ${rp(I.hjual)} per kg, sedangkan pakan komersial sekitar ${rp(I.pabrik)} per kg.`;
+    if (ada(/hemat|untung|irit|fcr/)) return "Gunakan menu Efisiensi pakan: isi jumlah panen, pakan, dan harga pakan Anda. FCR adalah jumlah pakan (kg) untuk menghasilkan 1 kg ikan; semakin kecil, semakin efisien.";
+    if (ada(/bahan|maggot|dedak|protein|gizi|komposisi/)) return `Isinya dedak 50%, tepung maggot ${I.mag}%, dan bahan lain 20% (perekat, mineral, vitamin). Angka gizinya merupakan estimasi dari hitungan bahan.`;
+    if (ada(/uji|coba|daftar|mitra|beli|pesan/)) return "Bisa. Tekan Ajukan uji kolam gratis, atau hubungi bot Telegram @sirkulebot. Tim akan membalas melalui Telegram.";
+    if (ada(/halo|hai|pagi|siang|sore|malam|assalam/)) return "Halo, ada yang ingin ditanyakan seputar budidaya lele atau pelet Sirkule?";
     return null;
   }
 

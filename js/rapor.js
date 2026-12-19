@@ -36,11 +36,11 @@
     const kg = (n) => fx(n, 0) + ' kg';
     $('dampakRows').innerHTML = [
       ['Batch', D.batch.qrId],
-      ['Sisa makanan diolah', kg(waste)],
+      ['Bahan organik diolah', kg(waste)],
       ['Maggot kering', kg(dried)],
       ['Pelet pendamping', kg(dried / (D.inputs.mag / 100))],
       ['Kasgot (pupuk)', kg(waste * D.kasgotPerWaste)],
-      ['Target 2029', '1.956 ton sisa makanan per tahun']
+      ['Target 2029', '1.956 ton bahan organik per tahun']
     ].map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('');
   }
 

@@ -19,7 +19,7 @@ function roll(el,v,fmt){
   const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(2,-10*k);el.textContent=fmt(from+(v-from)*(k<1?e:1));if(k<1)el._raf=requestAnimationFrame(step)};
   el._raf=requestAnimationFrame(step);
 }
-const money=v=>(v>=0?"Hemat ":"Rugi ")+rp(Math.abs(v));
+const money=v=>(v>=0?"Lebih hemat ":"Lebih mahal ")+rp(Math.abs(v));
 function calc1(){
   const panen=Math.max(1,num("panen")),pakan=num("pakan"),pabrik=num("pabrik"),pend=num("pend"),porsi=num("porsi")/100;
   $("porsiV").textContent=Math.round(porsi*100)+"%";
@@ -27,7 +27,7 @@ function calc1(){
   const now=pakan*pabrik,mix=cost(scen),sel=now-mix;
   S.fk=fk;S.fu=fk*(1+scen);S.ransum=ransum;S.bk=fk*pabrik;S.sel=S.bk-S.fu*ransum;S.p=now?sel/now*100:0;
   roll($("r1"),sel,money);tone($("r1"),sel>=0);$("miniTxt").textContent=money(sel)+" per siklus";
-  $("r1s").textContent=sel>=0?"Biaya pakan turun "+pc(Math.abs(S.p))+" dibanding pakai pakan pabrik saja.":"Biaya pakan naik "+pc(Math.abs(S.p))+". Campuran ini tidak cocok kalau ikan jadi boros pakan.";
+  $("r1s").textContent=sel>=0?"Perkiraan biaya pakan turun "+pc(Math.abs(S.p))+" dibandingkan memakai pakan komersial saja.":"Perkiraan biaya pakan naik "+pc(Math.abs(S.p))+". Campuran ini kurang sesuai jika ikan menjadi lebih boros pakan.";
   const mx=Math.max(now,mix,1);
   $("b1").style.width=(now/mx*100)+"%";$("b2").style.width=(mix/mx*100)+"%";
   $("b1n").textContent=rp(now);$("b2n").textContent=rp(mix);
@@ -35,10 +35,10 @@ function calc1(){
   $("an").innerHTML=[
     "Sekarang, <b>"+fx(fk)+" kg pakan</b> menghasilkan 1 kg ikan. Biaya pakannya <b>"+rp(fk*pabrik)+"</b> per kg ikan.",
     "Mencampur "+Math.round(porsi*100)+"% Sirkule membuat harga pakan turun dari "+rp(pabrik)+" jadi <b>"+rp(ransum)+"</b> per kg.",
-    "Batas aman: kamu tetap untung selama pakan yang habis <b>tidak lebih dari "+f0(limit)+" kg</b> per siklus (sekarang "+f0(pakan)+" kg)."
+    "Batas aman: usaha Anda tetap untung selama pakan yang habis <b>tidak lebih dari "+f0(limit)+" kg</b> per siklus (sekarang "+f0(pakan)+" kg)."
   ].map(x=>"<li>"+x+"</li>").join("");
-  $("scTab").innerHTML=[[0,"Ikan tumbuh sama"],[-0.1,"Lebih irit pakan 10%"],[0.1,"Lebih boros pakan 10%"]].map(([s,l])=>{const v=now-cost(s);
-    return "<tr"+(s===scen?" class='on'":"")+"><td>"+l+"</td><td class='"+(v>=0?"good":"bad")+"'>"+(v>=0?"Hemat ":"Rugi ")+rp(Math.abs(v))+"</td></tr>"}).join("");
+  $("scTab").innerHTML=[[0,"Ikan tumbuh sama"],[-0.1,"Pakan lebih efisien 10%"],[0.1,"Pakan lebih boros 10%"]].map(([s,l])=>{const v=now-cost(s);
+    return "<tr"+(s===scen?" class='on'":"")+"><td>"+l+"</td><td class='"+(v>=0?"good":"bad")+"'>"+(v>=0?"Lebih hemat ":"Lebih mahal ")+rp(Math.abs(v))+"</td></tr>"}).join("");
   document.querySelectorAll("[data-sc]").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.sc===scen)));
 }
 function maggotCost(){const r=num("rend")/100,d=1000*r/D.freshToDry;return d?(num("limbah")+D.bsfInputPerTon)/d+num("kering"):0}
@@ -49,7 +49,7 @@ function calc2(){
   const cost=rows.reduce((a,x)=>a+x[1],0),margin=num("hjual")-cost;
   $("rows").innerHTML=rows.map(x=>"<tr><td>"+x[0]+"</td><td>"+rp(x[1])+"</td></tr>").join("")+
     "<tr class='total'><td>Biaya pokok bahan dan proses</td><td>"+rp(cost)+"</td></tr><tr><td>Harga jual</td><td>"+rp(num("hjual"))+"</td></tr>"+
-    "<tr class='total'><td>Margin sebelum SDM, sewa, dan susut</td><td style='color:var(--"+(margin>=0?"good":"bad")+")'>"+rp(margin)+"</td></tr><tr><td>Pembanding: pelet pabrik</td><td>≈ "+rp(num("pabrik"))+"</td></tr>";
+    "<tr class='total'><td>Margin sebelum SDM, sewa, dan susut</td><td style='color:var(--"+(margin>=0?"good":"bad")+")'>"+rp(margin)+"</td></tr><tr><td>Pembanding: pelet komersial</td><td>≈ "+rp(num("pabrik"))+"</td></tr>";
   $("mc").textContent=rp(mc)+"/kg";
   S.mc=mc;S.margin=margin;const ok=mc<=THRESH;
   $("gate").innerHTML="<span class='status "+(ok?"good":"bad")+"'>"+(ok?"Di bawah ambang ":"Di atas ambang ")+rp(THRESH)+"</span>";
@@ -87,7 +87,7 @@ function renderLog(){
   $("log").innerHTML=mine.slice(0,8).map(e=>"<tr><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='5'>Belum ada catatan.</td></tr>";
   $("ledger").innerHTML=entries.map(e=>"<tr><td>"+dt(e.t)+"</td><td>"+nm(e)+"</td><td>"+esc(e.kolam)+"</td><td>"+fx(+e.pakan,0)+"</td><td>"+fx(+e.tambah,0)+"</td><td>"+fx(+e.fcr)+"</td><td>"+rp(+e.biaya)+"</td></tr>").join("")||"<tr><td colspan='7'>Belum ada catatan. Kirim dari Aplikasi > Catat kolam, atau ketik di sana.</td></tr>";
   const by={};entries.forEach(e=>{const m=nm(e),v=by[m]||(by[m]={n:0,p:0,k:0});v.n++;v.p+=+e.pakan;v.k+=+e.tambah});
-  $("sum").innerHTML=Object.entries(by).map(([m,v])=>{const f=v.p/v.k,sel=S.bk-f*S.ransum;return "<tr><td>"+m+"</td><td>"+v.n+"</td><td>"+fx(f)+"</td><td style='color:var(--"+(sel>=0?"good":"bad")+")'>"+(sel>=0?"Hemat ":"Rugi ")+rp(Math.abs(sel))+"</td></tr>"}).join("")||"<tr><td colspan='4'>Belum ada data.</td></tr>";
+  $("sum").innerHTML=Object.entries(by).map(([m,v])=>{const f=v.p/v.k,sel=S.bk-f*S.ransum;return "<tr><td>"+m+"</td><td>"+v.n+"</td><td>"+fx(f)+"</td><td style='color:var(--"+(sel>=0?"good":"bad")+")'>"+(sel>=0?"Lebih hemat ":"Lebih mahal ")+rp(Math.abs(sel))+"</td></tr>"}).join("")||"<tr><td colspan='4'>Belum ada data.</td></tr>";
   updateRekap();
 }
 function localParse(t){
@@ -122,7 +122,7 @@ function commit(){
   const fcr=q.pakan/q.tambah,biaya=fcr*S.ransum,sel=S.bk-biaya;
   const e={t:Date.now(),mitra:$("nama").value.trim()||"Tanpa nama",kolam:q.kolam,pakan:q.pakan,tambah:q.tambah,fcr,biaya,raw:q.raw};
   entries.unshift(e);if(coll){coll.doc("log_"+e.t).set(e).catch(()=>{})}
-  bubble("Tercatat. Kolam "+e.kolam+": "+fx(fcr)+" kg pakan untuk 1 kg ikan.\nBiaya pakan "+rp(biaya)+" per kg ikan, "+(sel>=0?"hemat ":"rugi ")+rp(Math.abs(sel))+" dibanding pakan pabrik saja.","bot");
+  bubble("Tercatat. Kolam "+e.kolam+": "+fx(fcr)+" kg pakan untuk 1 kg ikan.\nBiaya pakan "+rp(biaya)+" per kg ikan, "+(sel>=0?"lebih hemat ":"lebih mahal ")+rp(Math.abs(sel))+" dibandingkan pakan komersial saja.","bot");
   renderLog();document.dispatchEvent(new Event("sirkule:catat"));
 }
 function ctx(){return "Pelet pendamping menggantikan "+num("porsi")+"% ransum. Harga pabrik "+rp(num("pabrik"))+"/kg, pendamping "+rp(num("pend"))+"/kg. FCR kontrol "+S.fk+", FCR uji "+S.fu+". Hasil: "+(S.sel>=0?"hemat ":"rugi ")+rp(Math.abs(S.sel))+" per kg ikan ("+pc(Math.abs(S.p))+"). Biaya maggot kering "+rp(S.mc)+"/kg (ambang "+rp(THRESH)+"). Margin pelet "+rp(S.margin)+"/kg. Rendemen larva "+num("rend")+"%. Tahap: A maggot, kasgot, layanan limbah; B pelet pendamping 25%; C pelet penuh hanya bila biaya maggot di bawah ambang. Gerbang pembuktian: minggu 6 biaya maggot ≤ Rp9.950/kg; minggu 10 pelet tetap utuh di air; minggu 16 FCR ≥ kontrol dengan biaya per kg ikan lebih rendah."}
@@ -131,12 +131,12 @@ function ctx(){return "Pelet pendamping menggantikan "+num("porsi")+"% ransum. H
 const F=D.finance;
 const FAQ={
   hemat:()=>{const drop=num("porsi")/100*(num("pabrik")-num("pend"))/num("pabrik")*100;
-    return "Selisih harga pelet ("+rp(num("pend"))+" vs "+rp(num("pabrik"))+") hanya berlaku di "+num("porsi")+"% pakan, jadi harga campurannya cuma turun "+pc(drop)+". Hasil akhirnya ditentukan FCR: dengan FCR uji "+fx(S.fu)+" vs kontrol "+fx(S.fk)+", hasilnya "+(S.sel>=0?"hemat ":"rugi ")+rp(Math.abs(S.sel))+" per kg ikan.\n\nKe pokdakan: jangan janjikan angka hemat. Tawarkan uji kolam gratis berdampingan dengan kolam kontrol, catat pakan dan bobot lewat Telegram, lalu yang dijanjikan hanya hasil kolam mereka sendiri."},
-  beda:()=>"Sirkule bukan pengganti pelet pabrik, tapi pendamping sekitar "+num("porsi")+"% dari pakan. Bedanya: (1) protein dari tepung maggot BSF hasil limbah dapur, energi dari dedak lokal; (2) harga "+rp(num("pend"))+"/kg vs "+rp(num("pabrik"))+"/kg; (3) setiap karung punya QR batch yang bisa dilacak sampai sumber limbahnya; (4) pembeli dapat pencatatan FCR lewat Telegram, jadi manfaatnya terukur di kolam sendiri.\n\nYang belum terbukti: kandungan gizi pastinya dan seberapa irit pakannya di kolam sungguhan.",
-  tahapc:()=>{const ok=S.mc<=THRESH;return "Biaya maggot kering sekarang "+rp(S.mc)+"/kg, "+(ok?"di bawah":"di atas")+" ambang "+rp(THRESH)+"/kg. "+(ok?"Dari sisi biaya Tahap C mulai masuk akal, tapi tetap menunggu FCR kolam uji yang sama atau lebih baik dari kontrol.":"Jadi Tahap C belum layak. Tuas yang bisa diuji: hasil larva lebih banyak (sekarang "+num("rend")+"%), biaya ambil limbah lebih rendah, atau pengeringan lebih murah.")+"\n\nUrutannya tetap A (maggot, kasgot, layanan limbah) → B (pelet pendamping) → C, dan tiap tahap harus lolos targetnya dulu."},
+    return "Selisih harga pelet ("+rp(num("pend"))+" vs "+rp(num("pabrik"))+") hanya berlaku di "+num("porsi")+"% pakan, sehingga harga campurannya hanya turun "+pc(drop)+". Hasil akhirnya ditentukan FCR: dengan FCR uji "+fx(S.fu)+" vs kontrol "+fx(S.fk)+", hasilnya "+(S.sel>=0?"lebih hemat ":"lebih mahal ")+rp(Math.abs(S.sel))+" per kg ikan.\n\nSaat berbicara dengan pokdakan: jangan menjanjikan angka penghematan. Tawarkan uji kolam gratis berdampingan dengan kolam kontrol, catat pakan dan bobot melalui Telegram, dan hanya sampaikan hasil kolam mereka sendiri."},
+  beda:()=>"Sirkule bukan pengganti pelet komersial, melainkan pendamping sekitar "+num("porsi")+"% dari pakan. Bedanya: (1) protein dari tepung maggot BSF hasil limbah dapur, energi dari dedak lokal; (2) harga "+rp(num("pend"))+"/kg vs "+rp(num("pabrik"))+"/kg; (3) setiap kemasan memiliki QR batch yang dirancang untuk menelusuri asal bahan baku; (4) pembeli mendapat pencatatan FCR melalui Telegram, sehingga manfaatnya terukur di kolam sendiri.\n\nYang belum terbukti: kandungan gizi pastinya dan seberapa efisien pakannya di kolam sungguhan.",
+  tahapc:()=>{const ok=S.mc<=THRESH;return "Biaya maggot kering sekarang "+rp(S.mc)+"/kg, "+(ok?"di bawah":"di atas")+" ambang "+rp(THRESH)+"/kg. "+(ok?"Dari sisi biaya Tahap C mulai masuk akal, tapi tetap menunggu FCR kolam uji yang sama atau lebih baik dari kontrol.":"Jadi Tahap C belum layak. Faktor yang dapat diuji: hasil larva lebih banyak (sekarang "+num("rend")+"%), biaya ambil limbah lebih rendah, atau pengeringan lebih murah.")+"\n\nUrutannya tetap A (maggot, kasgot, layanan limbah) → B (pelet pendamping) → C, dan tiap tahap harus lolos targetnya dulu."},
   pasokan:()=>"Untuk "+S.pok+" pokdakan, model butuh ±"+fx(S.limbahTon,0)+" ton limbah per tahun atau ±"+fx(S.hari,1)+" ton per hari, setara ±"+S.sppg+" dapur SPPG.\n\nCara menjaganya: (1) lebih dari satu jenis sumber, yaitu dapur SPPG, pasar, dan bank sampah; (2) mulai kecil, satu unit BSF dan satu uji kolam, baru naik skala; (3) layanan ambil limbah gratis di tahap awal supaya mitra mau memilah; (4) setiap setoran dicatat dengan ID limbah sehingga kekurangan pasokan langsung terlihat.\n\nKandidat mitra di BMC belum dikonfirmasi, jadi surat minat dari minimal satu mitra limbah adalah target minggu ke-24.",
-  layak:()=>"Menurut model keuangan: investasi awal "+rp(F.investment)+", balik modal ±"+F.paybackMonths+" bulan, IRR "+String(F.irr).replace(".",",")+"%, NPV "+rp(F.npv)+" pada diskonto "+F.discount+"%. Tahun 2027 masih rugi "+rp(Math.abs(F.netProfit[0]))+" karena penjualan "+F.pelletTon[0]+" ton masih di bawah titik impas ±"+F.bepTon2027+" ton.\n\nCatatan jujur: semua angka masih proyeksi dan paling peka terhadap harga jual, FCR, dan biaya bahan baku ("+String(F.cost2029[0][1]).replace(".",",")+"% pengeluaran 2029). Karena itu ada target yang harus lolos dulu sebelum keluar modal besar.",
-  risiko:()=>"Tiga risiko utama: (1) mutu fisik pelet, mudah hancur atau tidak sesuai ukuran pelet pabrik; (2) mutu dedak, tengik atau banyak sekam; (3) pasokan dan keamanan maggot dari limbah dapur.\n\nCara mengujinya dalam 24 minggu: minggu 6 biaya maggot kering ≤ "+rp(THRESH)+"/kg; minggu 10 pelet tetap utuh di air; minggu 16 FCR kolam uji sama atau lebih baik dari kontrol; minggu 24 minimal satu pokdakan membayar dan satu mitra limbah memberi surat minat. Kalau satu target gagal, kami berhenti atau ganti cara."
+  layak:()=>"Menurut model keuangan: investasi awal "+rp(F.investment)+", balik modal ±"+F.paybackMonths+" bulan, IRR "+String(F.irr).replace(".",",")+"%, NPV "+rp(F.npv)+" pada diskonto "+F.discount+"%. Tahun 2027 masih rugi "+rp(Math.abs(F.netProfit[0]))+" karena penjualan "+F.pelletTon[0]+" ton masih di bawah titik impas ±"+F.bepTon2027+" ton.\n\nCatatan: semua angka masih proyeksi dan paling peka terhadap harga jual, FCR, dan biaya bahan baku ("+String(F.cost2029[0][1]).replace(".",",")+"% pengeluaran 2029). Karena itu ada target pembuktian yang harus dipenuhi sebelum modal besar dikeluarkan.",
+  risiko:()=>"Tiga risiko utama: (1) mutu fisik pelet, mudah hancur atau tidak sesuai ukuran pelet komersial; (2) mutu dedak, tengik atau banyak sekam; (3) pasokan dan keamanan maggot dari limbah dapur.\n\nCara mengujinya dalam 24 minggu: minggu 6 biaya maggot kering ≤ "+rp(THRESH)+"/kg; minggu 10 pelet tetap utuh di air; minggu 16 FCR kolam uji sama atau lebih baik dari kontrol; minggu 24 minimal satu pokdakan membayar dan satu mitra limbah memberi surat minat. Jika satu target tidak tercapai, tim menghentikan atau mengganti pendekatan."
 };
 async function ask(q){
   q=q.trim();if(!q||!sampleFn)return;
@@ -163,7 +163,7 @@ renderLog();$("ask").disabled=true;
         const snap=await coll.orderBy("t","desc").limit(20).get();snap.docs.forEach(d=>{const v=d.data();if(v&&v.fcr)entries.push(v)});renderLog()}
     }catch(e){}
   }
-  if(sampleFn){$("ask").disabled=false;$("askRow").hidden=false;$("ans").textContent="Pilih pertanyaan atau tulis sendiri. Asisten AI menjawab dengan angka yang sedang kamu atur."}
+  if(sampleFn){$("ask").disabled=false;$("askRow").hidden=false;$("ans").textContent="Pilih pertanyaan atau tulis sendiri. Asisten AI menjawab dengan angka yang sedang Anda atur."}
 })();
 const PAGES=["beranda","aplikasi","lacak","produk","bisnis"];
 const ALIAS={hitung:"aplikasi",tentang:"beranda/tentang"};

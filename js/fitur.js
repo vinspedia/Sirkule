@@ -49,7 +49,7 @@
     const gain = logs.reduce((a, e) => a + (+e.tambah || 0), 0);
     if (!gain) return [];
     const fcr = logs.reduce((a, e) => a + (+e.pakan || 0), 0) / gain;
-    return [{ nama: $('nama').value.trim() || 'Kelompokmu', kec: area().id, anggota: num('anggota'), fcr, saya: true }];
+    return [{ nama: $('nama').value.trim() || 'Kelompok Anda', kec: area().id, anggota: num('anggota'), fcr, saya: true }];
   }
   function pokdakan() {
     const semua = $('lingkup').value === 'semua';
@@ -103,7 +103,7 @@
   // Only Sirkule codes are followed; any other QR content is shown as text, never opened.
   function hasil(text) {
     const m = String(text).match(/(?:#lacak\/|^)([A-Z]{2,4}(?:-[A-Z0-9]{1,8}){1,4})\/?$/i);
-    if (!m) { qrMsg.textContent = 'Itu bukan QR karung Sirkule.'; return; }
+    if (!m) { qrMsg.textContent = 'Itu bukan QR kemasan Sirkule.'; return; }
     berhenti();
     qrMsg.textContent = 'Terbaca: ' + m[1].toUpperCase();
     location.hash = '#lacak/' + m[1].toUpperCase();
@@ -117,7 +117,7 @@
     }
     video.srcObject = stream; video.hidden = false; $('qrStop').hidden = false; $('qrStart').hidden = true;
     await video.play();
-    qrMsg.textContent = 'Arahkan kamera ke QR di karung.';
+    qrMsg.textContent = 'Arahkan kamera ke QR pada kemasan.';
     scanning = true;
     while (scanning) {
       try {
@@ -176,7 +176,7 @@
     const [a, b, c, d] = titik, jarak = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
     const ref = +$('ukRef').value, px = jarak(a, b);
     if (px < 10 || !(ref > 0)) { $('ukPetunjuk').textContent = 'Titik pembanding terlalu rapat. Tekan Ulangi titik.'; return; }
-    tampil(jarak(c, d) / px * ref, 'Dihitung dari titik yang kamu tandai');
+    tampil(jarak(c, d) / px * ref, 'Dihitung dari titik yang Anda tandai');
     $('ukPetunjuk').textContent = 'Selesai. Tekan Ulangi titik kalau mau menandai lagi.';
   }
   async function muat(file) {
@@ -220,7 +220,7 @@
     const f = g / DA.beratLele(cmTerakhir);
     if (f < 0.4 || f > 2.5) { $('ukKet').textContent = 'Berat itu terlalu jauh dari perkiraan. Cek lagi panjang dan timbangannya.'; return; }
     store(FAKTOR_KEY, String(f));
-    tampil(cmTerakhir, 'Sudah disesuaikan dengan timbanganmu');
+    tampil(cmTerakhir, 'Sudah disesuaikan dengan timbangan Anda');
   });
 
   // ---- Kang Sule popup
@@ -240,7 +240,7 @@
       const pic = document.createElement('img');
       pic.src = 'assets/img/kang-sule.webp'; pic.alt = 'Kang Sule, maskot Sirkule'; pic.width = 120; pic.height = 160; pic.className = 'sule-pic';
       log.appendChild(pic);
-      bubbleSule('Halo! Aku Kang Sule 👋 Tanya apa saja soal kolam lele atau pelet Sirkule.', 'bot');
+      bubbleSule('Halo, saya Kang Sule, asisten digital Sirkule. Silakan bertanya seputar budidaya lele, pelet Sirkule, cuaca, atau pokdakan.', 'bot');
     }
     if (on) $('suleInput').focus();
   };
@@ -251,15 +251,15 @@
     $('suleInput').value = '';
     const siap = DA.jawab(q);
     if (/cuaca|hujan/i.test(q)) {
-      const k = DA.cariKecamatan(q) || area(), d = bubbleSule('Sebentar, aku cek cuacanya…', 'bot');
+      const k = DA.cariKecamatan(q) || area(), d = bubbleSule('Sebentar, saya cek cuacanya…', 'bot');
       try { d.textContent = DA.teksCuaca(k, await DA.cuaca(k)); }
       catch (e) { d.textContent = 'Cuaca belum bisa diambil sekarang.'; }
       log.scrollTop = log.scrollHeight;
       return;
     }
-    if (!aiAktif) return bubbleSule(siap || 'Hmm, yang itu aku belum bisa jawab. Coba tanya soal harga, cara campur, cuaca, ukur lele, atau pokdakan. Atau chat tim lewat Telegram @sirkulebot.', 'bot');
+    if (!aiAktif) return bubbleSule(siap || 'Maaf, pertanyaan itu belum bisa saya jawab. Silakan tanya soal harga, cara campur, cuaca, ukur lele, atau pokdakan, atau hubungi tim melalui Telegram @sirkulebot.', 'bot');
     const d = bubbleSule('Sebentar ya…', 'bot');
-    try { d.textContent = (await ai({ mode: 'chat', q })).jawab || siap || 'Aku belum tahu jawabannya.'; }
+    try { d.textContent = (await ai({ mode: 'chat', q })).jawab || siap || 'Maaf, saya belum tahu jawabannya.'; }
     catch (e) { d.textContent = siap || e.message; }
     log.scrollTop = log.scrollHeight;
   }
